@@ -51,6 +51,23 @@ The methods are named after the operations, so the API documentation is the refe
 `GET /users` is `$clockster->users->list(...)`, `POST /users/upsert` is
 `$clockster->users->upsert(...)`. The TypeScript, Python and Go clients use the same names.
 
+## Regions
+
+Clockster runs in two regions, each with its own web application and API host:
+
+| Region | Web application | API host |
+|---|---|---|
+| Global | `app.clockster.com` | `https://api.clockster.com`, the default |
+| UZ | `uz.clockster.com` | `https://api.uz.clockster.com` |
+
+A company lives in one region and works in that region's web application. A token works only in its
+company's region; sent to the other one, it answers 401 `unauthenticated`
+(`AuthenticationException`). For a company in UZ, set the host:
+
+```php
+$clockster = new Client(getenv('CLOCKSTER_TOKEN'), baseUrl: 'https://api.uz.clockster.com');
+```
+
 ## Absent, null and set
 
 A key that was not asked for is absent, never null: `null` means the value is known to be empty,
