@@ -37,8 +37,19 @@ final class WebhooksEvent
     public const TASK_REJECTED = 'task.rejected';
     public const TASK_REOPENED = 'task.reopened';
     public const TASK_DELETED = 'task.deleted';
+    public const CHECKLIST_CREATED = 'checklist.created';
+    public const CHECKLIST_COMPLETED = 'checklist.completed';
+    public const CHECKLIST_APPROVED = 'checklist.approved';
+    public const CHECKLIST_REJECTED = 'checklist.rejected';
+    public const CHECKLIST_DELETED = 'checklist.deleted';
+    public const DOCUMENT_SIGNED = 'document.signed';
+    public const DOCUMENT_REJECTED = 'document.rejected';
+    public const DOCUMENT_REVOKED = 'document.revoked';
+    public const DOCUMENT_ANNULLED = 'document.annulled';
+    public const PAYSLIP_APPROVED = 'payslip.approved';
+    public const PAYSLIP_DELETED = 'payslip.deleted';
 
-    /** @return list<'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'> */
+    /** @return list<'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'> */
     public static function values(): array
     {
         return [
@@ -62,6 +73,17 @@ final class WebhooksEvent
             self::TASK_REJECTED,
             self::TASK_REOPENED,
             self::TASK_DELETED,
+            self::CHECKLIST_CREATED,
+            self::CHECKLIST_COMPLETED,
+            self::CHECKLIST_APPROVED,
+            self::CHECKLIST_REJECTED,
+            self::CHECKLIST_DELETED,
+            self::DOCUMENT_SIGNED,
+            self::DOCUMENT_REJECTED,
+            self::DOCUMENT_REVOKED,
+            self::DOCUMENT_ANNULLED,
+            self::PAYSLIP_APPROVED,
+            self::PAYSLIP_DELETED,
         ];
     }
 }

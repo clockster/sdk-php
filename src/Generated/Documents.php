@@ -103,6 +103,11 @@ final class Documents
      * document one person refused reads `rejected` even while others are still pending.
      * `completed_at` is set only for `signed`, and is when the last signer signed.
      *
+     * **`revoked_at` is when the document stopped counting**: withdrawn before everyone signed,
+     * closed with the request it was issued for, replaced by a re-issued order, or annulled by
+     * an agreement after it was signed. `signature` keeps describing the signing — a replaced or
+     * annulled document can still read `signed` — so check `revoked_at` before relying on one.
+     *
      * **Dates are three shapes in one payload.** `start_date`, `end_date` and
      * `expiration_date` are plain `YYYY-MM-DD` — they are date columns and carry no time or
      * zone. `created_at` is an instant with an offset.
@@ -124,7 +129,7 @@ final class Documents
      * that writes the row directly keeps its old timestamp, and so does one the back office
      * modifies. Signature progress is the common case of the second — a signature completed
      * through the web app does not move `updated_at`. Re-read with overlap if you depend on
-     * catching those.
+     * catching those, or subscribe to the `document.*` webhooks instead.
      *
      * Documents the product files for its own machinery are never listed.
      *
