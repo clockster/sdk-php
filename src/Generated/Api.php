@@ -39,6 +39,9 @@ abstract class Api
     /** The operations of `$clockster->payroll`. */
     public readonly Payroll $payroll;
 
+    /** The operations of `$clockster->permissionTemplates`. */
+    public readonly PermissionTemplates $permissionTemplates;
+
     /** The operations of `$clockster->positions`. */
     public readonly Positions $positions;
 
@@ -72,6 +75,7 @@ abstract class Api
         $this->files = new Files($caller);
         $this->locations = new Locations($caller);
         $this->payroll = new Payroll($caller);
+        $this->permissionTemplates = new PermissionTemplates($caller);
         $this->positions = new Positions($caller);
         $this->schedules = new Schedules($caller);
         $this->tasks = new Tasks($caller);

@@ -23,8 +23,12 @@ final class UsersInclude
     public const USER_FILTERS = 'user_filters';
     public const DISMISSAL = 'dismissal';
     public const META = 'meta';
+    public const PERMISSION_TEMPLATE = 'permission_template';
+    public const MANAGED_LOCATIONS = 'managed_locations';
+    public const MANAGED_DEPARTMENTS = 'managed_departments';
+    public const MANAGED_USER_FILTERS = 'managed_user_filters';
 
-    /** @return list<'location'|'locations'|'department'|'position'|'user_filters'|'dismissal'|'meta'> */
+    /** @return list<'location'|'locations'|'department'|'position'|'user_filters'|'dismissal'|'meta'|'permission_template'|'managed_locations'|'managed_departments'|'managed_user_filters'> */
     public static function values(): array
     {
         return [
@@ -35,6 +39,10 @@ final class UsersInclude
             self::USER_FILTERS,
             self::DISMISSAL,
             self::META,
+            self::PERMISSION_TEMPLATE,
+            self::MANAGED_LOCATIONS,
+            self::MANAGED_DEPARTMENTS,
+            self::MANAGED_USER_FILTERS,
         ];
     }
 }

@@ -118,10 +118,10 @@ final class ValidatorTest extends TestCase
 
     public function testAMissingRequiredFieldIsNamed(): void
     {
-        $refused = $this->refusal('POST', self::UPSERT, ['users' => [['first_name' => 'Aisulu']]]);
+        $refused = $this->refusal('POST', '/company/v3/tasks/upsert', ['tasks' => [['external_id' => 'T-1']]]);
 
-        self::assertArrayHasKey('body.users.0.role', $refused->errors());
-        self::assertArrayHasKey('body.users.0.location_id', $refused->errors());
+        self::assertArrayHasKey('body.tasks.0.title', $refused->errors());
+        self::assertArrayHasKey('body.tasks.0.user_id', $refused->errors());
     }
 
     public function testAValueOutsideTheSetIsNamedWithTheSet(): void
