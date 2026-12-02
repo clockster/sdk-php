@@ -609,6 +609,14 @@ final class Shapes
     private function signature(array $schema): string
     {
         $canonical = $schema;
+
+        // A field says it may be null on its own type, so a nullable object is the same shape as
+        // one that is never null.
+        if (is_array($canonical['type'] ?? null) && in_array('null', $canonical['type'], true)) {
+            $rest = array_values(array_filter($canonical['type'], static fn (mixed $type): bool => $type !== 'null'));
+            $canonical['type'] = count($rest) === 1 ? $rest[0] : $rest;
+        }
+
         $this->sort($canonical);
 
         return (string) json_encode($canonical);
