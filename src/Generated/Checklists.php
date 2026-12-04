@@ -13,13 +13,13 @@ use Generator;
 /**
  * The operations of `$clockster->checklists`.
  *
+ * @phpstan-import-type Checklist from Shapes
  * @phpstan-import-type ChecklistsCreateBody from Shapes
  * @phpstan-import-type ChecklistsCreateResponse from Shapes
  * @phpstan-import-type ChecklistsDeleteResponse from Shapes
  * @phpstan-import-type ChecklistsGetResponse from Shapes
  * @phpstan-import-type ChecklistsInclude from Shapes
  * @phpstan-import-type ChecklistsListResponse from Shapes
- * @phpstan-import-type ChecklistsListRow from Shapes
  * @phpstan-import-type ChecklistsStatus from Shapes
  * @phpstan-import-type ChecklistsType from Shapes
  */
@@ -305,7 +305,7 @@ final class Checklists
      * @param list<ChecklistsInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
      *
-     * @return \Generator<int, ChecklistsListRow>
+     * @return \Generator<int, Checklist>
      *
      * @throws ApiException|TransportException
      */

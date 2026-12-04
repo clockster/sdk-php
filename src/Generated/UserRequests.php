@@ -12,10 +12,10 @@ use Generator;
 /**
  * The operations of `$clockster->userRequests`.
  *
+ * @phpstan-import-type UserRequest from Shapes
  * @phpstan-import-type UserRequestsGetResponse from Shapes
  * @phpstan-import-type UserRequestsInclude from Shapes
  * @phpstan-import-type UserRequestsListResponse from Shapes
- * @phpstan-import-type UserRequestsListRow from Shapes
  * @phpstan-import-type UserRequestsStatus from Shapes
  * @phpstan-import-type UserRequestsType from Shapes
  */
@@ -146,7 +146,7 @@ final class UserRequests
      * @param list<UserRequestsInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
      *
-     * @return \Generator<int, UserRequestsListRow>
+     * @return \Generator<int, UserRequest>
      *
      * @throws ApiException|TransportException
      */

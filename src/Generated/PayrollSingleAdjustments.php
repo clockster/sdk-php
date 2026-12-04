@@ -17,8 +17,8 @@ use Generator;
  * @phpstan-import-type PayrollSingleAdjustmentsCreateResponse from Shapes
  * @phpstan-import-type PayrollSingleAdjustmentsDeleteResponse from Shapes
  * @phpstan-import-type PayrollSingleAdjustmentsListResponse from Shapes
- * @phpstan-import-type PayrollSingleAdjustmentsListRow from Shapes
  * @phpstan-import-type PayrollSingleAdjustmentsType from Shapes
+ * @phpstan-import-type SingleAdjustment from Shapes
  */
 final class PayrollSingleAdjustments
 {
@@ -164,7 +164,7 @@ final class PayrollSingleAdjustments
      * @param string|null $dateFrom Start of the window, inclusive (YYYY-MM-DD).
      * @param string|null $dateTo End of the window, inclusive (YYYY-MM-DD).
      *
-     * @return \Generator<int, PayrollSingleAdjustmentsListRow>
+     * @return \Generator<int, SingleAdjustment>
      *
      * @throws ApiException|TransportException
      */

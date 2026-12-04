@@ -13,10 +13,10 @@ use Generator;
 /**
  * The operations of `$clockster->positions`.
  *
+ * @phpstan-import-type Position from Shapes
  * @phpstan-import-type PositionsDeleteResponse from Shapes
  * @phpstan-import-type PositionsGetResponse from Shapes
  * @phpstan-import-type PositionsListResponse from Shapes
- * @phpstan-import-type PositionsListRow from Shapes
  * @phpstan-import-type PositionsUpsertBody from Shapes
  * @phpstan-import-type PositionsUpsertResponse from Shapes
  */
@@ -134,7 +134,7 @@ final class Positions
      * @param list<string> $include Relations to load, comma-separated. Anything not named is absent
      * from the answer rather than null.
      *
-     * @return \Generator<int, PositionsListRow>
+     * @return \Generator<int, Position>
      *
      * @throws ApiException|TransportException
      */

@@ -13,10 +13,10 @@ use Generator;
 /**
  * The operations of `$clockster->tasks`.
  *
+ * @phpstan-import-type Task from Shapes
  * @phpstan-import-type TasksGetResponse from Shapes
  * @phpstan-import-type TasksInclude from Shapes
  * @phpstan-import-type TasksListResponse from Shapes
- * @phpstan-import-type TasksListRow from Shapes
  * @phpstan-import-type TasksStatus from Shapes
  * @phpstan-import-type TasksUpsertBody from Shapes
  * @phpstan-import-type TasksUpsertResponse from Shapes
@@ -163,7 +163,7 @@ final class Tasks
      * @param list<TasksInclude> $include Relations to load, comma-separated. Anything not named is
      * absent from the answer rather than null.
      *
-     * @return \Generator<int, TasksListRow>
+     * @return \Generator<int, Task>
      *
      * @throws ApiException|TransportException
      */
