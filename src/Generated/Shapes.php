@@ -735,12 +735,12 @@ namespace Clockster\Generated;
  * }
  * @phpstan-type TimesheetsListRow array{
  *     date: string,
- *     user: TimesheetsListRowUser,
+ *     user: EmployeeIdentity,
  *     planned: TimesheetsListRowPlanned|null,
  *     actual?: TimesheetsListRowActual,
  *     variance?: TimesheetsListRowVariance,
  * }
- * @phpstan-type TimesheetsListRowUser array{
+ * @phpstan-type EmployeeIdentity array{
  *     id: int,
  *     external_id: string|null,
  *     code?: string|null,
@@ -1034,9 +1034,9 @@ namespace Clockster\Generated;
  * }
  * @phpstan-type WebhookEndpoint array{
  *     id: int,
- *     title: string,
+ *     title: string|null,
  *     url: string,
- *     contact_email: string,
+ *     contact_email: string|null,
  *     secret: string,
  *     events: list<string>,
  *     auth: WebhookEndpointAuth,
@@ -1090,11 +1090,11 @@ namespace Clockster\Generated;
  * }
  * @phpstan-type WebhookDelivery array{
  *     id: int,
- *     webhook_id: int,
+ *     webhook_id: int|null,
  *     event: string,
  *     state: string,
  *     attempts: int,
- *     response_status: int,
+ *     response_status: int|null,
  *     failure_reason: string|null,
  *     occurred_at: string,
  *     next_attempt_at: string|null,
