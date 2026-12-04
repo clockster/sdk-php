@@ -12,9 +12,9 @@ use Generator;
 /**
  * The operations of `$clockster->permissionTemplates`.
  *
+ * @phpstan-import-type PermissionTemplate from Shapes
  * @phpstan-import-type PermissionTemplatesGetResponse from Shapes
  * @phpstan-import-type PermissionTemplatesListResponse from Shapes
- * @phpstan-import-type PermissionTemplatesListRow from Shapes
  * @phpstan-import-type PermissionTemplatesRole from Shapes
  */
 final class PermissionTemplates
@@ -104,7 +104,7 @@ final class PermissionTemplates
      * from the answer rather than null.
      * @param PermissionTemplatesRole|null $role Only the templates that give this role.
      *
-     * @return \Generator<int, PermissionTemplatesListRow>
+     * @return \Generator<int, PermissionTemplate>
      *
      * @throws ApiException|TransportException
      */

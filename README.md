@@ -310,8 +310,9 @@ $clockster = new Client(
 );
 ```
 
-Requests carry `clockster-php/<version>` unless `userAgent` says otherwise. The token is read per
-request, so rotating it does not require a new client.
+Requests carry `clockster-php/<version>`, after the `userAgent` you give: `acme-hr/1.4
+clockster-php/<version>`. The token is read per request, so rotating it does not require a new
+client.
 
 ## Dates, times and numbers
 

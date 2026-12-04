@@ -13,11 +13,11 @@ use Generator;
 /**
  * The operations of `$clockster->userFilters`.
  *
+ * @phpstan-import-type UserFilter from Shapes
  * @phpstan-import-type UserFiltersDeleteResponse from Shapes
  * @phpstan-import-type UserFiltersGetResponse from Shapes
  * @phpstan-import-type UserFiltersInclude from Shapes
  * @phpstan-import-type UserFiltersListResponse from Shapes
- * @phpstan-import-type UserFiltersListRow from Shapes
  * @phpstan-import-type UserFiltersUpsertBody from Shapes
  * @phpstan-import-type UserFiltersUpsertResponse from Shapes
  */
@@ -134,7 +134,7 @@ final class UserFilters
      * @param list<UserFiltersInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
      *
-     * @return \Generator<int, UserFiltersListRow>
+     * @return \Generator<int, UserFilter>
      *
      * @throws ApiException|TransportException
      */

@@ -13,13 +13,13 @@ use Generator;
 /**
  * The operations of `$clockster->users`.
  *
+ * @phpstan-import-type Employee from Shapes
  * @phpstan-import-type UsersDismissBody from Shapes
  * @phpstan-import-type UsersDismissResponse from Shapes
  * @phpstan-import-type UsersEmployment from Shapes
  * @phpstan-import-type UsersGetResponse from Shapes
  * @phpstan-import-type UsersInclude from Shapes
  * @phpstan-import-type UsersListResponse from Shapes
- * @phpstan-import-type UsersListRow from Shapes
  * @phpstan-import-type UsersStatus from Shapes
  * @phpstan-import-type UsersUpsertBody from Shapes
  * @phpstan-import-type UsersUpsertResponse from Shapes
@@ -225,7 +225,7 @@ final class Users
      * @param list<UsersInclude> $include Relations to load, comma-separated. Anything not named is
      * absent from the answer rather than null.
      *
-     * @return \Generator<int, UsersListRow>
+     * @return \Generator<int, Employee>
      *
      * @throws ApiException|TransportException
      */

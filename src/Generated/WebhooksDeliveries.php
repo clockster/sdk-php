@@ -12,10 +12,10 @@ use Generator;
 /**
  * The operations of `$clockster->webhooks->deliveries`.
  *
+ * @phpstan-import-type WebhookDelivery from Shapes
  * @phpstan-import-type WebhooksDeliveriesGetResponse from Shapes
  * @phpstan-import-type WebhooksDeliveriesInclude from Shapes
  * @phpstan-import-type WebhooksDeliveriesListResponse from Shapes
- * @phpstan-import-type WebhooksDeliveriesListRow from Shapes
  * @phpstan-import-type WebhooksDeliveriesRedeliverResponse from Shapes
  * @phpstan-import-type WebhooksEvent from Shapes
  */
@@ -122,7 +122,7 @@ final class WebhooksDeliveries
      * @param list<WebhooksDeliveriesInclude> $include Relations to load, comma-separated. Anything
      * not named is absent from the answer rather than null.
      *
-     * @return \Generator<int, WebhooksDeliveriesListRow>
+     * @return \Generator<int, WebhookDelivery>
      *
      * @throws ApiException|TransportException
      */

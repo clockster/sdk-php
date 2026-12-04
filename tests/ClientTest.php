@@ -50,13 +50,22 @@ final class ClientTest extends TestCase
         self::assertSame('clockster-php/' . Client::VERSION, $headers['User-Agent']);
     }
 
-    public function testAnIntegrationCanNameItselfInstead(): void
+    public function testAnIntegrationNamesItselfAheadOfTheClient(): void
     {
         $transport = RecordingTransport::answering('{"data":[]}');
 
         (new Client('token', userAgent: 'acme-hr/1.4', transport: $transport))->users->list();
 
-        self::assertSame('acme-hr/1.4', $transport->first()->headers['User-Agent']);
+        self::assertSame('acme-hr/1.4 clockster-php/' . Client::VERSION, $transport->first()->headers['User-Agent']);
+    }
+
+    public function testABlankIntegrationNameLeavesTheClientAlone(): void
+    {
+        $transport = RecordingTransport::answering('{"data":[]}');
+
+        (new Client('token', userAgent: '  ', transport: $transport))->users->list();
+
+        self::assertSame('clockster-php/' . Client::VERSION, $transport->first()->headers['User-Agent']);
     }
 
     public function testWritesAListParameterCommaSeparated(): void

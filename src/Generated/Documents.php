@@ -13,12 +13,12 @@ use Generator;
 /**
  * The operations of `$clockster->documents`.
  *
+ * @phpstan-import-type Document from Shapes
  * @phpstan-import-type DocumentsDeleteResponse from Shapes
  * @phpstan-import-type DocumentsEmploymentType from Shapes
  * @phpstan-import-type DocumentsGetResponse from Shapes
  * @phpstan-import-type DocumentsInclude from Shapes
  * @phpstan-import-type DocumentsListResponse from Shapes
- * @phpstan-import-type DocumentsListRow from Shapes
  * @phpstan-import-type DocumentsParty from Shapes
  * @phpstan-import-type DocumentsType from Shapes
  * @phpstan-import-type DocumentsUpsertBody from Shapes
@@ -236,7 +236,7 @@ final class Documents
      * @param list<DocumentsInclude> $include Relations to load, comma-separated. Anything not named
      * is absent from the answer rather than null.
      *
-     * @return \Generator<int, DocumentsListRow>
+     * @return \Generator<int, Document>
      *
      * @throws ApiException|TransportException
      */

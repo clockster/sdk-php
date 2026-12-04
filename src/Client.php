@@ -25,7 +25,7 @@ use Clockster\Http\Transport;
 final class Client extends Api
 {
     /** As it goes out in the User-Agent. The release workflow checks the tag against it. */
-    public const VERSION = '0.9.0';
+    public const VERSION = '0.10.0';
 
     /** Production. A demo stand answers the same API at another host. */
     public const DEFAULT_BASE_URL = 'https://api.clockster.com';
@@ -40,7 +40,8 @@ final class Client extends Api
      * @param float       $timeout   seconds; ignored when a transport of your own is given, since
      *                               it carries its own
      * @param string|null $userAgent name your integration in our request log, which is worth doing
-     *                               when several talk to the same company
+     *                               when several talk to the same company; it goes out ahead of
+     *                               clockster-php/<version>, which every request carries
      * @param Transport|null $transport send the calls some other way than curl — a PSR-18 client,
      *                                  a retrying decorator, a double in a test
      * @param bool        $validate  read a body against the document before sending it, and refuse
@@ -63,9 +64,20 @@ final class Client extends Api
         parent::__construct(new Caller(
             $token,
             rtrim($baseUrl ?? self::DEFAULT_BASE_URL, '/'),
-            $userAgent ?? 'clockster-php/' . self::VERSION,
+            self::userAgent($userAgent),
             $transport ?? new CurlTransport($timeout),
             $validate,
         ));
+    }
+
+    /**
+     * The integration's own name, when it gives one, ahead of this client's.
+     */
+    private static function userAgent(?string $integration): string
+    {
+        $ours = 'clockster-php/' . self::VERSION;
+        $theirs = trim($integration ?? '');
+
+        return $theirs === '' ? $ours : $theirs . ' ' . $ours;
     }
 }

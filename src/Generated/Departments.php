@@ -13,11 +13,11 @@ use Generator;
 /**
  * The operations of `$clockster->departments`.
  *
+ * @phpstan-import-type Department from Shapes
  * @phpstan-import-type DepartmentsDeleteResponse from Shapes
  * @phpstan-import-type DepartmentsGetResponse from Shapes
  * @phpstan-import-type DepartmentsInclude from Shapes
  * @phpstan-import-type DepartmentsListResponse from Shapes
- * @phpstan-import-type DepartmentsListRow from Shapes
  * @phpstan-import-type DepartmentsUpsertBody from Shapes
  * @phpstan-import-type DepartmentsUpsertResponse from Shapes
  */
@@ -134,7 +134,7 @@ final class Departments
      * @param list<DepartmentsInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
      *
-     * @return \Generator<int, DepartmentsListRow>
+     * @return \Generator<int, Department>
      *
      * @throws ApiException|TransportException
      */

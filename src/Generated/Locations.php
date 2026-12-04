@@ -13,11 +13,11 @@ use Generator;
 /**
  * The operations of `$clockster->locations`.
  *
+ * @phpstan-import-type Location from Shapes
  * @phpstan-import-type LocationsDeleteResponse from Shapes
  * @phpstan-import-type LocationsGetResponse from Shapes
  * @phpstan-import-type LocationsInclude from Shapes
  * @phpstan-import-type LocationsListResponse from Shapes
- * @phpstan-import-type LocationsListRow from Shapes
  * @phpstan-import-type LocationsUpsertBody from Shapes
  * @phpstan-import-type LocationsUpsertResponse from Shapes
  */
@@ -153,7 +153,7 @@ final class Locations
      * @param list<string> $codes Only these employee codes.
      * @param string|null $updatedSince Only rows changed at or after this instant (ISO 8601). The cheap way to sync: ask for what moved, not for everything.
      *
-     * @return \Generator<int, LocationsListRow>
+     * @return \Generator<int, Location>
      *
      * @throws ApiException|TransportException
      */

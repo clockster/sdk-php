@@ -13,12 +13,12 @@ use Generator;
 /**
  * The operations of `$clockster->webhooks`.
  *
+ * @phpstan-import-type WebhookEndpoint from Shapes
  * @phpstan-import-type WebhooksCreateBody from Shapes
  * @phpstan-import-type WebhooksCreateResponse from Shapes
  * @phpstan-import-type WebhooksDeleteResponse from Shapes
  * @phpstan-import-type WebhooksGetResponse from Shapes
  * @phpstan-import-type WebhooksListResponse from Shapes
- * @phpstan-import-type WebhooksListRow from Shapes
  * @phpstan-import-type WebhooksRotateSecretResponse from Shapes
  * @phpstan-import-type WebhooksUpdateBody from Shapes
  * @phpstan-import-type WebhooksUpdateResponse from Shapes
@@ -178,7 +178,7 @@ final class Webhooks
      * @param int|null $perPage How many rows one page holds. Defaults to 50.
      * @param bool|null $active Only rows switched on (`true`) or off (`false`). Omit for both.
      *
-     * @return \Generator<int, WebhooksListRow>
+     * @return \Generator<int, WebhookEndpoint>
      *
      * @throws ApiException|TransportException
      */
