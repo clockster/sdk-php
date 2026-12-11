@@ -32,7 +32,9 @@ final class Departments
      *
      * **Refused while anybody is in it** — 409, `department_in_use`.
      *
-     * Once it goes, so do its managers, and there is no way to reconstruct who was in it.
+     * Once it goes, so do its managers and any auto-scheduler configured for it; shifts that
+     * auto-scheduler already built stay in the schedule. There is no way to reconstruct who
+     * was in it.
      *
      * Move the people first, then delete. Somebody dismissed does not count as being in it.
      *

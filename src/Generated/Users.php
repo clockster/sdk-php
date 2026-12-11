@@ -52,6 +52,10 @@ final class Users
      * **If a key is held by two people** — one who left and one hired since — the living one
      * is the one dismissed.
      *
+     * **Dismissing an admin needs `access:write`** beside `users:write` (`full` covers both,
+     * except through the MCP server, which never dismisses an admin): it takes away someone
+     * who runs the company. A batch naming one without it dismisses nobody.
+     *
      * What happens that you cannot see, and cannot undo:
      *
      * - Their sessions end immediately and their phone is unpaired.
@@ -296,9 +300,12 @@ final class Users
      * `managed_*` lists set what a person may do, so an item changing them needs
      * `access:write` beside `users:write` (`full` covers both, except through the MCP server,
      * which never sets them): any template or managed list sent, a role other than the one
-     * held, or a new admin. Sending the role a person already has needs nothing more, so a
-     * roster resend keeps working on `users:write`. These fields carry `x-clockster-scope` in
-     * this document.
+     * held, or a new admin. These fields carry `x-clockster-scope` in this document. Moving an
+     * admin to another location adds it to what they manage, and a new `date_leave` dismisses
+     * them the night after it passes, so both need `access:write` too; neither does for an
+     * employee, and clearing `date_leave` never does. Sending the role, location and leaving
+     * date a person already has needs nothing more, so a roster resend keeps working on
+     * `users:write`.
      *
      * Managed scope narrows only an admin whose permission template cannot see every location,
      * department or grouping: they then see the people of what they manage. No managed
@@ -340,7 +347,8 @@ final class Users
      *   the place they are in.
      * - `users[].date_hire` — The day they started, `YYYY-MM-DD`.
      * - `users[].date_leave` — The day they leave or left, `YYYY-MM-DD`. Filled in for you on a
-     *   dismissal that does not carry one.
+     *   dismissal that does not carry one. The night after it passes they are dismissed, so giving
+     *   an admin a new one needs `access:write`.
      * - `users[].date_birth` — Their date of birth, `YYYY-MM-DD`.
      * - `users[].national_id` — Their national identifier.
      * - `users[].tax_id` — Their tax identifier.
@@ -348,7 +356,8 @@ final class Users
      * - `users[].employment` — The terms they are employed on.
      * - `users[].responsibility` — Free text about what this person is responsible for.
      * - `users[].location_id` — The location they are filed under, by id. Required on an item
-     *   that may create someone — everybody belongs somewhere.
+     *   that may create someone — everybody belongs somewhere. An admin manages the location they
+     *   are moved to, so moving one needs `access:write`.
      * - `users[].locations` — Every other location they may work at, by id, beside the one they
      *   are filed under.
      * - `users[].department_id` — The department this is filed against, by id. Null clears it.
