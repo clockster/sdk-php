@@ -114,6 +114,10 @@ final class Webhooks
     /**
      * Read one webhook endpoint.
      *
+     * `secret` is answered as on the listing: in full only to a `webhooks:write` or `full`
+     * key and never through the MCP server; any other caller gets `****` and its last four
+     * characters.
+     *
      * @param int $id The id of the row, as this API issued it.
      *
      * @return WebhooksGetResponse
@@ -140,9 +144,11 @@ final class Webhooks
      * run of failures did. Five consecutive permanent failures — a wrong address, refused
      * credentials — switch it off, as do twenty transient ones. `disabled_reason` says which.
      *
-     * `secret` is answered in full because verifying a signature is impossible without it.
-     * The credential we authenticate to the receiver *with* is not: `auth` names the scheme
-     * and, for basic, the username, and never the password or bearer token.
+     * `secret` is answered in full only to a key that may also replace it, `webhooks:write`
+     * or `full`, and never through the MCP server: any other caller gets `****` and its last
+     * four characters, enough to tell which secret is current. The credential we authenticate
+     * to the receiver *with* is never answered: `auth` names the scheme and, for basic, the
+     * username, and never the password or bearer token.
      *
      * @param int|null $perPage How many rows one page holds. Defaults to 50.
      * @param string|null $cursor The `meta.next_cursor` of the previous page. Omit it for the first. A cursor is bound to the filters it was issued under — change them and start again.
@@ -211,9 +217,9 @@ final class Webhooks
      *
      * Answers the endpoint with a new secret.
      *
-     * **Send an `Idempotency-Key`.** The secret is shown once, so a retry after a lost
-     * response would rotate a second time and leave you holding one that signs nothing — with
-     * the header, the retry is answered with the secret the first call minted.
+     * **Send an `Idempotency-Key`.** Without it, a retry after a lost response would rotate a
+     * second time and leave you holding a secret that signs nothing — with the header, the
+     * retry is answered with the secret the first call minted.
      *
      * Deliveries already queued are signed with whichever secret is current when they are
      * actually sent, so accept both for as long as your backlog can be deep — up to about a
