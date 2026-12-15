@@ -21,6 +21,8 @@ use JsonException;
  *
  * Answer 2xx quickly and do the work afterwards — a timeout is retried — and deduplicate on the
  * event's `id`, since the same event may arrive twice.
+ *
+ * @phpstan-import-type WebhooksEvent from \Clockster\Generated\Shapes
  */
 final class Webhooks
 {
@@ -47,7 +49,7 @@ final class Webhooks
      * @param int         $tolerance maximum age in seconds; 0 accepts a delivery of any age, which
      *                               is worth having in a test and not in production
      *
-     * @return array{id: int|null, event: string, occurred_at: string, data: mixed}
+     * @return array{id: int|null, event: WebhooksEvent, occurred_at: string, data: mixed}
      *
      * @throws WebhookVerificationException when the delivery is not provably ours, or is too old
      */
@@ -73,7 +75,7 @@ final class Webhooks
             throw new WebhookVerificationException('The body is signed but is not an event.', 'body_unparseable');
         }
 
-        /** @var array{id: int|null, event: string, occurred_at: string, data: mixed} $event */
+        /** @var array{id: int|null, event: WebhooksEvent, occurred_at: string, data: mixed} $event */
         return $event;
     }
 
@@ -83,7 +85,7 @@ final class Webhooks
      * For plain PHP. A framework hands you the body and the headers already — use verify() there,
      * with `$request->getContent()` rather than anything re-encoded.
      *
-     * @return array{id: int|null, event: string, occurred_at: string, data: mixed}
+     * @return array{id: int|null, event: WebhooksEvent, occurred_at: string, data: mixed}
      *
      * @throws WebhookVerificationException
      */

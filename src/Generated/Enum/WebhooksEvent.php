@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Clockster\Generated\Enum;
 
 /**
- * What `event` is allowed to be.
+ * The values of `event` this release knows.
  *
  * Sent in a `$clockster->webhooks->create()` body, a `$clockster->webhooks->update()` body, a
- * filter on `$clockster->webhooks->deliveries->list()`.
+ * filter on `$clockster->webhooks->deliveries->list()`; read in `WebhookDelivery.event`,
+ * `WebhookEndpoint.events`, `WebhooksEventsListResponse.data`.
  *
  * Constants rather than the cases of an enum, so one goes wherever the string goes:
  * `WebhooksEvent::USER_CREATED` is `'user.created'`, and a static analyser reads the two as one
- * value. Closed on the way in and only there — an answer naming something this class does not is
- * still a string, and still reaches you.
+ * value. Open: the API adds values in minor releases, so a string this class does not hold is still
+ * sent and still reaches you. Switch on one with a default branch.
  */
 final class WebhooksEvent
 {

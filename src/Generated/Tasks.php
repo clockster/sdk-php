@@ -14,6 +14,7 @@ use Generator;
  * The operations of `$clockster->tasks`.
  *
  * @phpstan-import-type Task from Shapes
+ * @phpstan-import-type TasksDeleteResponse from Shapes
  * @phpstan-import-type TasksGetResponse from Shapes
  * @phpstan-import-type TasksInclude from Shapes
  * @phpstan-import-type TasksListResponse from Shapes
@@ -25,6 +26,35 @@ final class Tasks
 {
     public function __construct(private readonly Caller $caller)
     {
+    }
+
+    /**
+     * Delete a task.
+     *
+     * Deletes a task and its steps, and sends `task.deleted` the way a deletion in the web
+     * application does.
+     *
+     * **A task a request or a checklist issue owns is refused** — 409, `task_flow_owned`. It is
+     * settled where it came from.
+     *
+     * A `404` on a repeated delete means it is gone. Polling with `updated_since` cannot see a
+     * deletion; `task.deleted` can.
+     *
+     * @param int $id The id of the row, as this API issued it.
+     *
+     * @return TasksDeleteResponse
+     *
+     * @throws ApiException|TransportException
+     */
+    public function delete(int $id): array
+    {
+        /** @var TasksDeleteResponse $answer */
+        $answer = $this->caller->call(
+            'DELETE',
+            sprintf('/company/v3/tasks/%d', $id),
+        );
+
+        return $answer;
     }
 
     /**

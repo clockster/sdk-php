@@ -15,7 +15,7 @@ use Generator;
  *
  * @phpstan-import-type AttendanceInclude from Shapes
  * @phpstan-import-type AttendanceListResponse from Shapes
- * @phpstan-import-type AttendanceListRow from Shapes
+ * @phpstan-import-type AttendanceRecord from Shapes
  * @phpstan-import-type AttendanceRecordBody from Shapes
  * @phpstan-import-type AttendanceRecordResponse from Shapes
  * @phpstan-import-type AttendanceSource from Shapes
@@ -45,10 +45,10 @@ final class Attendance
      *
      * `status` is `in`, `out` or `break`, not the integer the column keeps.
      *
-     * Late arrivals are the one thing to plan for: a device that was offline uploads what it
-     * recorded earlier, so a mark can appear inside a window you have already read. Re-read
-     * the last few days with overlap rather than paging strictly forward and never looking
-     * back.
+     * **Late marks are what `updated_since` is for.** A device that was offline uploads what it
+     * recorded earlier, and a mark entered by hand is dated the day it is for, so either can
+     * appear inside a window you have already read. Keep the window over the days that may
+     * still change and pass the time of your last read: you get the marks written since.
      *
      * @param string $dateFrom Start of the window, inclusive (YYYY-MM-DD).
      * @param string $dateTo End of the window, inclusive (YYYY-MM-DD).
@@ -61,6 +61,7 @@ final class Attendance
      * app, or a person entering them by hand.
      * @param list<AttendanceInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
+     * @param string|null $updatedSince Only marks written at or after this instant (ISO 8601), whatever day they are for; `created_at` says when each reached us, null on marks written before it was recorded. A mark's time and direction never change, but a device sending one again can rewrite its location and zone without changing `created_at`. A deleted mark is no longer listed, so polling cannot see a deletion: read the window again without `updated_since` and drop the ids it no longer lists.
      *
      * @return AttendanceListResponse
      *
@@ -76,6 +77,7 @@ final class Attendance
         array $statuses = [],
         array $sources = [],
         array $include = [],
+        ?string $updatedSince = null,
     ): array {
         /** @var AttendanceListResponse $answer */
         $answer = $this->caller->call(
@@ -90,6 +92,7 @@ final class Attendance
                 'locations' => $locations,
                 'statuses' => $statuses,
                 'sources' => $sources,
+                'updated_since' => $updatedSince,
                 'include' => $include,
             ],
         );
@@ -114,8 +117,9 @@ final class Attendance
      * app, or a person entering them by hand.
      * @param list<AttendanceInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
+     * @param string|null $updatedSince Only marks written at or after this instant (ISO 8601), whatever day they are for; `created_at` says when each reached us, null on marks written before it was recorded. A mark's time and direction never change, but a device sending one again can rewrite its location and zone without changing `created_at`. A deleted mark is no longer listed, so polling cannot see a deletion: read the window again without `updated_since` and drop the ids it no longer lists.
      *
-     * @return \Generator<int, AttendanceListRow>
+     * @return \Generator<int, AttendanceRecord>
      *
      * @throws ApiException|TransportException
      */
@@ -128,6 +132,7 @@ final class Attendance
         array $statuses = [],
         array $sources = [],
         array $include = [],
+        ?string $updatedSince = null,
     ): Generator {
         $cursor = null;
         $seen = [];
@@ -142,6 +147,7 @@ final class Attendance
                 statuses: $statuses,
                 sources: $sources,
                 include: $include,
+                updatedSince: $updatedSince,
                 cursor: $cursor,
             );
 

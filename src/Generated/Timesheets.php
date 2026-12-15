@@ -12,9 +12,9 @@ use Generator;
 /**
  * The operations of `$clockster->timesheets`.
  *
+ * @phpstan-import-type TimesheetDay from Shapes
  * @phpstan-import-type TimesheetsInclude from Shapes
  * @phpstan-import-type TimesheetsListResponse from Shapes
- * @phpstan-import-type TimesheetsListRow from Shapes
  */
 final class Timesheets
 {
@@ -114,7 +114,7 @@ final class Timesheets
      * @param list<TimesheetsInclude> $include Relations to load, comma-separated. Anything not
      * named is absent from the answer rather than null.
      *
-     * @return \Generator<int, TimesheetsListRow>
+     * @return \Generator<int, TimesheetDay>
      *
      * @throws ApiException|TransportException
      */

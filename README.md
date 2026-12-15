@@ -41,7 +41,8 @@ $timesheets = $clockster->timesheets->list(dateFrom: '2026-08-01', dateTo: '2026
 A method answers the parsed body, so rows are `$answer['data']`. Nothing is validated on the way
 in: the answer is the JSON as it arrived, and a field we add tomorrow reaches your code today.
 
-Filters are named arguments, in the order the documentation lists them — pass the ones you want:
+Filters are named arguments, in the order the documentation lists them, with any a method gained
+after its first release at the end — pass the ones you want:
 
 ```php
 $clockster->users->list(perPage: 100, status: 'active', include: ['location', 'department']);
@@ -125,6 +126,10 @@ Run PHPStan or Psalm and a misspelled key or a missing required one is an error 
 completion. Nothing is enforced at run time: the shapes describe what the document says, not
 something this package confirmed.
 
+A shape renamed in a release stays importable under its old name, as an alias of the new one, at
+the end of `Shapes` under `Deprecated: use …`. PHP has no deprecation tag for a type alias, so an
+analyser does not flag the old name; the changelog lists every one, and they go in 2.0.
+
 ## Sets of values
 
 Where a field takes one of a fixed set, the set has a name and a class of constants under
@@ -148,6 +153,21 @@ Every set is on something you send, and none is in an answer. That is deliberate
 and it is why naming them costs nothing: a `status` we start answering with next year reaches your
 code as the string it is, where a closed type would have refused it. So write against the set and
 read whatever arrives.
+
+Webhook event names are the exception, and an open set: `WebhooksEvent` holds the events this
+release knows, and the type takes any other string too. The API adds events in minor releases, so an
+endpoint's `events`, a delivery's `event` and a verified event's `event` may hold a name the class
+does not, and you can send it back, or subscribe to it, without updating. Switch on one with a
+default branch:
+
+```php
+use Clockster\Generated\Enum\WebhooksEvent;
+
+match ($event['event']) {
+    WebhooksEvent::USER_CREATED, WebhooksEvent::USER_UPDATED => syncUser($event['data']),
+    default => null,
+};
+```
 
 ## Reading a body before it goes
 
@@ -186,7 +206,7 @@ Clockster\Validator::check('POST', '/company/v3/users/upsert', ['users' => $peop
 
 ## Paging
 
-Thirteen listings page on a cursor, and each has a `…All()` beside it that walks them, yielding one
+Sixteen listings page on a cursor, and each has a `…All()` beside it that walks them, yielding one
 row at a time:
 
 ```php
@@ -234,10 +254,14 @@ and only where you asked it to look — see above.
 
 ## Retries and idempotency
 
+This package never retries a call on its own. Retrying is yours to decide, in your code or in a
+`Transport` of your own that wraps another.
+
 Retry a 429 and a 5xx; do not retry a 4xx. A keyed write converges on what you meant rather than
-doubling anything, so a timed-out upsert is safe to send again. Four writes have no key of your own
-to match a second attempt against — a rota, a webhook endpoint, a rotated secret, a delivery sent
-again — and those take a key instead:
+doubling anything, so a timed-out upsert is safe to send again. Writes with no key of your own to
+match a second attempt against — a rota, a single adjustment, a webhook endpoint, a rotated secret,
+a delivery sent again, an uploaded file — take an idempotency key instead, and so does creating
+checklists:
 
 ```php
 $clockster->schedules->create($body, idempotencyKey: $attempt);
@@ -327,7 +351,10 @@ point.
 `src/Generated` is written by `scripts/generate.php` from `openapi/company-v3.json`, and committed
 — an API change appears in review as the lines of the client it moves. The operations, the shapes,
 the sets of values under `Enum` and the rules the validator reads all come out of the one document,
-so none of the four can say a different thing from the others. To refresh:
+so none of the four can say a different thing from the others. Three reviewed tables add what the
+document cannot say: `scripts/renamed.php`, the shapes a release renamed, kept as deprecated aliases;
+`OPEN_SETS` in `scripts/generate.php`, the sets the API grows in minor releases; and `LATER` beside
+it, the parameters a method gained after its release, which go at the end. To refresh:
 
 ```bash
 composer spec generate check
@@ -340,10 +367,25 @@ rather than by you.
 
 Two whole integrations live in [examples](examples): a roster sync in, a timesheet export out.
 
-## Versions
+## Compatibility
 
-This package follows its own semver, unrelated to the version of the API and to the other SDKs. A
-new API version would be a major release of this package rather than a second package.
+From 1.0.0 this package follows semantic versioning.
+
+- Within 1.x nothing you call or name is removed, and no type narrows. A type renamed in a later 1.x keeps its
+  old name as a deprecated alias until 2.0.
+- New operations, fields, parameters, enum values and webhook events arrive in minor releases. Code that switches
+  on an enum value or an event name keeps a default branch: the API adds values without a new major.
+- Raising the minimum PHP version (now 8.3) ships in a minor release and is announced in the changelog.
+- Requests are not retried unless you turn retries on.
+- A webhook's `data` stays the object the API sends. Typed data, when it comes, arrives beside it without a break.
+- The API itself changes on the server: those changes reach you whether or not you update, and each release's
+  «Changed in the API» lists them.
+
+A method keeps its parameters where they are: one added in a 1.x release is optional and goes after
+them, so a call passing arguments by position keeps working.
+
+The version is this package's own, unrelated to the version of the API and to the other SDKs. A new
+API version would be a major release of this package rather than a second package.
 
 ## License
 

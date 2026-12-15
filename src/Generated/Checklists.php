@@ -52,8 +52,9 @@ final class Checklists
      *
      * **Create only, so `exists` means nothing was applied.** A key already on file answers
      * `exists` with its id, whatever the row sent now says, so a resend after a timeout is
-     * safe. A checklist nobody has touched yet is changed by deleting it and creating it again;
-     * a missed one is rescheduled under a new `external_id`.
+     * safe; with the first attempt's `Idempotency-Key` it answers `created` again, as that
+     * attempt did. A checklist nobody has touched yet is changed by deleting it and creating it
+     * again; a missed one is rescheduled under a new `external_id`.
      *
      * A new key's ids are checked against your company, and the flags left out stay off. The
      * answer lists every row, in the order sent, as `created` or `exists`.
@@ -116,18 +117,20 @@ final class Checklists
      * - `checklists[].items[].score` — What the item weighs in `score_percent`.
      *
      * @param ChecklistsCreateBody $body
+     * @param string|null $idempotencyKey A value of your own, so a retry of this write is answered with the first result rather than performed again.
      *
      * @return ChecklistsCreateResponse
      *
      * @throws ApiException|InvalidBodyException|TransportException
      */
-    public function create(array $body): array
+    public function create(array $body, ?string $idempotencyKey = null): array
     {
         /** @var ChecklistsCreateResponse $answer */
         $answer = $this->caller->call(
             'POST',
             '/company/v3/checklists',
             body: $body,
+            idempotencyKey: $idempotencyKey,
         );
 
         return $answer;

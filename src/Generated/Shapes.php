@@ -15,9 +15,14 @@ namespace Clockster\Generated;
  * They are documentation and nothing else. What a method answers is a plain array, and a key
  * the API adds tomorrow is in it whether or not this file knows the name.
  *
- * The sets of values come first, written out. Every one of them is on something you send,
- * never in an answer, so writing a field as one closes nothing you read — and the constants
- * for each are a class of their own under Enum.
+ * The sets of values come first, written out, and the constants for each are a class of
+ * their own under Enum. A closed set is on something you send, never in an answer, so
+ * writing a field as one closes nothing you read. A set ending in `|string` is open: the API
+ * adds values to it in minor releases, so any string passes where one is sent, and answers
+ * carry it too.
+ *
+ * Names an earlier release used come last, each an alias of the type that replaced it.
+ * They are deprecated and go in 2.0.
  *
  * @phpstan-type AttendanceInclude 'user'|'location'|'attachments'
  * @phpstan-type AttendanceSource 'device'|'mobile'|'frontend'|'api'|'system'
@@ -42,7 +47,7 @@ namespace Clockster\Generated;
  * @phpstan-type TasksStatus 'created'|'started'|'paused'|'completed'|'incompleted'|'pastdue'
  * @phpstan-type TimesheetsInclude 'actual'|'variance'|'user'|'location'|'department'|'position'
  * @phpstan-type UserFiltersInclude 'managers'
- * @phpstan-type UserRequestsInclude 'content'|'user'|'author'
+ * @phpstan-type UserRequestsInclude 'content'|'user'|'author'|'approvers'
  * @phpstan-type UserRequestsStatus 'pending'|'accepted'|'rejected'|'cancelled'|'approval'|'execution'|'signing'
  * @phpstan-type UserRequestsType 'leave'|'work'|'general'|'finance'
  * @phpstan-type UsersEmployment 'full_time'|'part_time'|'irregular_hours'|'contract_1'|'contract_2'|'apprenticeship'|'traineeship'|'piece_rate'|'probation'|'outstaffing'
@@ -52,20 +57,20 @@ namespace Clockster\Generated;
  * @phpstan-type UsersRole 'admin'|'employee'
  * @phpstan-type UsersStatus 'active'|'dismissed'|'all'
  * @phpstan-type WebhooksDeliveriesInclude 'payload'
- * @phpstan-type WebhooksEvent 'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'
+ * @phpstan-type WebhooksEvent 'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'|string
  * @phpstan-type MeResponse array{
- *     data: MeData,
+ *     data: Company,
  * }
- * @phpstan-type MeData array{
+ * @phpstan-type Company array{
  *     id: int,
  *     title: string,
  * }
  * @phpstan-type AttendanceListResponse array{
- *     data: list<AttendanceListRow>,
+ *     data: list<AttendanceRecord>,
  *     links: PageLinks,
  *     meta: PageMeta,
  * }
- * @phpstan-type AttendanceListRow array{
+ * @phpstan-type AttendanceRecord array{
  *     id: int,
  *     user_id: int,
  *     location_id: int|null,
@@ -76,7 +81,8 @@ namespace Clockster\Generated;
  *     longitude: float|null,
  *     address: string|null,
  *     comment: string|null,
- *     user?: EmployeeShort,
+ *     created_at: string|null,
+ *     user?: EmployeeShort|null,
  *     location?: Location|null,
  *     attachments?: list<Attachment>,
  * }
@@ -86,7 +92,7 @@ namespace Clockster\Generated;
  *     code: string|null,
  *     first_name: string,
  *     middle_name: string|null,
- *     last_name: string,
+ *     last_name: string|null,
  * }
  * @phpstan-type Location array{
  *     id: int,
@@ -97,8 +103,8 @@ namespace Clockster\Generated;
  *     latitude: float|null,
  *     longitude: float|null,
  *     radius: int,
- *     created_at: string,
- *     updated_at: string,
+ *     created_at: string|null,
+ *     updated_at: string|null,
  *     managers?: list<EmployeeShort>,
  * }
  * @phpstan-type Attachment array{
@@ -133,9 +139,9 @@ namespace Clockster\Generated;
  *     comment?: string|null,
  * }
  * @phpstan-type AttendanceRecordResponse array{
- *     data: list<AttendanceRecordRow>,
+ *     data: list<AttendanceOutcome>,
  * }
- * @phpstan-type AttendanceRecordRow array{
+ * @phpstan-type AttendanceOutcome array{
  *     user_id: int,
  *     datetime: string,
  *     status: string,
@@ -273,7 +279,7 @@ namespace Clockster\Generated;
  *     code: string|null,
  *     first_name: string,
  *     middle_name: string|null,
- *     last_name: string,
+ *     last_name: string|null,
  *     status: string,
  *     updated_at: string,
  * }
@@ -315,8 +321,8 @@ namespace Clockster\Generated;
  *     external_id: string|null,
  *     title: string,
  *     description: string|null,
- *     created_at: string,
- *     updated_at: string,
+ *     created_at: string|null,
+ *     updated_at: string|null,
  *     managers?: list<EmployeeShort>,
  * }
  * @phpstan-type DepartmentsListResponse array{
@@ -344,11 +350,11 @@ namespace Clockster\Generated;
  * @phpstan-type Document array{
  *     id: int,
  *     external_id: string|null,
- *     user_id: int,
- *     author_id: int,
+ *     user_id: int|null,
+ *     author_id: int|null,
  *     party: string,
  *     type: string,
- *     name: string,
+ *     name: string|null,
  *     contract_number: string|null,
  *     employment_type: string|null,
  *     start_date: string|null,
@@ -358,7 +364,7 @@ namespace Clockster\Generated;
  *     signature: DocumentSignature,
  *     revoked_at: string|null,
  *     created_at: string,
- *     updated_at: string,
+ *     updated_at: string|null,
  *     attachments?: list<Attachment>,
  *     signers?: list<DocumentSigner>,
  *     labor_contract?: LaborContract|null,
@@ -384,7 +390,7 @@ namespace Clockster\Generated;
  *     begin_date: string|null,
  *     end_date: string|null,
  *     termination_date: string|null,
- *     established_post: string,
+ *     established_post: string|null,
  *     has_contract_file: bool,
  * }
  * @phpstan-type DocumentsListResponse array{
@@ -412,9 +418,9 @@ namespace Clockster\Generated;
  *     data: list<UpsertOutcome>,
  * }
  * @phpstan-type FilesUploadResponse array{
- *     data: FilesUploadData,
+ *     data: UploadedFile,
  * }
- * @phpstan-type FilesUploadData array{
+ * @phpstan-type UploadedFile array{
  *     id: int,
  *     name: string,
  *     format: string,
@@ -448,35 +454,35 @@ namespace Clockster\Generated;
  *     data: list<UpsertOutcome>,
  * }
  * @phpstan-type PayrollPayslipsListResponse array{
- *     data: list<PayrollPayslipsListRow>,
+ *     data: list<Payslip>,
  *     meta: PageMeta,
  * }
- * @phpstan-type PayrollPayslipsListRow array{
+ * @phpstan-type Payslip array{
  *     id: int,
- *     user: PayrollPayslipsListRowUser,
- *     author_id: int,
- *     period: PayrollPayslipsListRowPeriod,
+ *     user: EmployeeRef,
+ *     author_id: int|null,
+ *     period: PayslipPeriod,
  *     status: string,
  *     currency: string|null,
- *     take_home: float,
- *     ctc: float,
- *     salary: PayrollPayslipsListRowSalary,
+ *     take_home: float|null,
+ *     ctc: float|null,
+ *     salary: PayslipSalary,
  *     additions: list<PayslipLine>,
  *     deductions: list<PayslipLine>,
  *     allowances: list<PayslipLine>,
  *     loan_repaid: float,
- *     updated_at: string,
+ *     updated_at: string|null,
  * }
- * @phpstan-type PayrollPayslipsListRowUser array{
+ * @phpstan-type EmployeeRef array{
  *     id: int,
  *     external_id: string|null,
  * }
- * @phpstan-type PayrollPayslipsListRowPeriod array{
+ * @phpstan-type PayslipPeriod array{
  *     from: string,
  *     to: string,
- *     month: string,
+ *     month: string|null,
  * }
- * @phpstan-type PayrollPayslipsListRowSalary array{
+ * @phpstan-type PayslipSalary array{
  *     basic_rate: float|null,
  *     basic_type: string|null,
  *     work_days: int|null,
@@ -504,16 +510,12 @@ namespace Clockster\Generated;
  * }
  * @phpstan-type SingleAdjustment array{
  *     id: int,
- *     user: SingleAdjustmentUser,
+ *     user: EmployeeRef,
  *     type: string,
  *     title: string|null,
  *     amount: float|null,
  *     date: string,
  *     created_at: string,
- * }
- * @phpstan-type SingleAdjustmentUser array{
- *     id: int,
- *     external_id: string|null,
  * }
  * @phpstan-type PayrollSingleAdjustmentsDeleteResponse array{
  *     data: DeleteOutcome,
@@ -551,8 +553,8 @@ namespace Clockster\Generated;
  *     external_id: string|null,
  *     title: string,
  *     description: string|null,
- *     created_at: string,
- *     updated_at: string,
+ *     created_at: string|null,
+ *     updated_at: string|null,
  * }
  * @phpstan-type PositionsListResponse array{
  *     data: list<Position>,
@@ -636,26 +638,25 @@ namespace Clockster\Generated;
  *     department_id: int|null,
  *     position_id: int|null,
  *     shifts: list<ScheduleShift>,
- *     users: list<ScheduleUser>,
+ *     users: list<EmployeeRef>,
  * }
  * @phpstan-type ScheduleShift array{
  *     id: int,
- *     start: string,
- *     end: string,
+ *     start: string|null,
+ *     end: string|null,
  *     time_planned: int,
  *     location_id: int|null,
  *     department_id: int|null,
  *     position_id: int|null,
- * }
- * @phpstan-type ScheduleUser array{
- *     id: int,
- *     external_id: string|null,
  * }
  * @phpstan-type SchedulesDeleteResponse array{
  *     data: DeleteOutcome,
  * }
  * @phpstan-type SchedulesGetResponse array{
  *     data: Schedule,
+ * }
+ * @phpstan-type TasksDeleteResponse array{
+ *     data: DeleteOutcome,
  * }
  * @phpstan-type TasksGetResponse array{
  *     data: Task,
@@ -674,10 +675,10 @@ namespace Clockster\Generated;
  *     location_id: int|null,
  *     department_id: int|null,
  *     position_id: int|null,
- *     due_date: string,
- *     time_start: string,
- *     time_end: string,
- *     timezone: string,
+ *     due_date: string|null,
+ *     time_start: string|null,
+ *     time_end: string|null,
+ *     timezone: string|null,
  *     kpi_plan: float,
  *     kpi_fact: float,
  *     time_worked: int,
@@ -693,7 +694,7 @@ namespace Clockster\Generated;
  * @phpstan-type TaskItem array{
  *     id: int,
  *     title: string,
- *     order: int,
+ *     order: int|null,
  *     is_completed: bool,
  * }
  * @phpstan-type TasksListResponse array{
@@ -730,15 +731,15 @@ namespace Clockster\Generated;
  *     data: list<UpsertOutcome>,
  * }
  * @phpstan-type TimesheetsListResponse array{
- *     data: list<TimesheetsListRow>,
- *     meta: TimesheetsListMeta,
+ *     data: list<TimesheetDay>,
+ *     meta: TimesheetPageMeta,
  * }
- * @phpstan-type TimesheetsListRow array{
+ * @phpstan-type TimesheetDay array{
  *     date: string,
  *     user: EmployeeIdentity,
- *     planned: TimesheetsListRowPlanned|null,
- *     actual?: TimesheetsListRowActual,
- *     variance?: TimesheetsListRowVariance,
+ *     planned: TimesheetPlan|null,
+ *     actual?: TimesheetActual,
+ *     variance?: TimesheetVariance,
  * }
  * @phpstan-type EmployeeIdentity array{
  *     id: int,
@@ -746,21 +747,21 @@ namespace Clockster\Generated;
  *     code?: string|null,
  *     first_name?: string,
  *     middle_name?: string|null,
- *     last_name?: string,
+ *     last_name?: string|null,
  * }
- * @phpstan-type TimesheetsListRowPlanned array{
+ * @phpstan-type TimesheetPlan array{
  *     schedule_id: int,
  *     type: string,
  *     leave_type: string|null,
  *     is_split: bool,
- *     timezone: string,
- *     start: string,
- *     end: string,
+ *     timezone: string|null,
+ *     start: string|null,
+ *     end: string|null,
  *     time_planned: int,
  *     break_time: int,
  *     grace_start: int,
  *     grace_end: int,
- *     shifts: list<TimesheetsListRowPlannedShift>,
+ *     shifts: list<TimesheetPlanShift>,
  *     location_id: int|null,
  *     department_id: int|null,
  *     position_id: int|null,
@@ -768,11 +769,11 @@ namespace Clockster\Generated;
  *     department?: EntityRef|null,
  *     position?: EntityRef|null,
  * }
- * @phpstan-type TimesheetsListRowPlannedShift array{
+ * @phpstan-type TimesheetPlanShift array{
  *     id: int,
  *     code: string|null,
- *     start: string,
- *     end: string,
+ *     start: string|null,
+ *     end: string|null,
  *     time_planned: int,
  *     location_id: int|null,
  *     department_id: int|null,
@@ -786,28 +787,28 @@ namespace Clockster\Generated;
  *     external_id: string|null,
  *     title: string,
  * }
- * @phpstan-type TimesheetsListRowActual array{
+ * @phpstan-type TimesheetActual array{
  *     in: string|null,
  *     out: string|null,
  *     time_worked: int,
  *     time_break: int,
  *     time_worked_day_off: int,
  *     time_night: int,
- *     shifts: list<TimesheetsListRowActualShift>,
+ *     shifts: list<TimesheetActualShift>,
  * }
- * @phpstan-type TimesheetsListRowActualShift array{
+ * @phpstan-type TimesheetActualShift array{
  *     id: int,
- *     in: string,
- *     out: string,
+ *     in: string|null,
+ *     out: string|null,
  *     time_worked: int,
  * }
- * @phpstan-type TimesheetsListRowVariance array{
+ * @phpstan-type TimesheetVariance array{
  *     time_late: int,
  *     time_early_left: int,
  *     time_overworked: int,
  *     time_underworked: int,
  * }
- * @phpstan-type TimesheetsListMeta array{
+ * @phpstan-type TimesheetPageMeta array{
  *     users_per_page: int,
  *     next_cursor: string|null,
  *     prev_cursor: string|null,
@@ -847,7 +848,7 @@ namespace Clockster\Generated;
  *     data: UserRequest,
  * }
  * @phpstan-type UserRequest array{
- *     id: string,
+ *     id: int,
  *     type: string,
  *     subtype: string|null,
  *     status: string,
@@ -859,23 +860,24 @@ namespace Clockster\Generated;
  *     currency: string|null,
  *     created_at: string,
  *     updated_at: string,
- *     content?: UserRequestContent,
+ *     content?: array<string, mixed>,
  *     user?: EmployeeShort|null,
  *     author?: EmployeeShort|null,
+ *     approvers?: list<UserRequestApprover>,
  * }
  * @phpstan-type UserRequestPeriod array{
  *     date_start: string|null,
  *     date_end: string|null,
  * }
- * @phpstan-type UserRequestContent array{
- *     type: string,
- *     clockins?: list<UserRequestContentClockin>,
- *     amount?: float|null,
- *     currency_id?: int,
- * }
- * @phpstan-type UserRequestContentClockin array{
+ * @phpstan-type UserRequestApprover array{
+ *     id: int,
+ *     external_id: string|null,
+ *     code: string|null,
+ *     first_name: string,
+ *     middle_name: string|null,
+ *     last_name: string|null,
  *     status: string,
- *     datetime: string,
+ *     decided_at: string|null,
  * }
  * @phpstan-type UserRequestsListResponse array{
  *     data: list<UserRequest>,
@@ -901,20 +903,20 @@ namespace Clockster\Generated;
  *     code: string|null,
  *     first_name: string,
  *     middle_name: string|null,
- *     last_name: string,
- *     email: string,
+ *     last_name: string|null,
+ *     email: string|null,
  *     phone: string|null,
  *     extra_phone: string|null,
  *     role: string|null,
- *     gender: string,
- *     national_id: string,
+ *     gender: string|null,
+ *     national_id: string|null,
  *     tax_id: string|null,
  *     insurance_id: string|null,
- *     employment: string,
+ *     employment: string|null,
  *     locale: string,
- *     timezone: string,
- *     date_birth: string,
- *     date_hire: string,
+ *     timezone: string|null,
+ *     date_birth: string|null,
+ *     date_hire: string|null,
  *     date_leave: string|null,
  *     photo: string|null,
  *     created_at: string,
@@ -925,20 +927,20 @@ namespace Clockster\Generated;
  *     department?: Department|null,
  *     position?: Position|null,
  *     user_filters?: list<UserFilter>,
- *     dismissal?: EmployeeDismissal|null,
+ *     dismissal?: DismissalReason|null,
  *     meta?: EmployeeMeta|null,
  *     permission_template?: PermissionTemplate|null,
  *     managed_locations?: list<Location>,
  *     managed_departments?: list<Department>,
  *     managed_user_filters?: list<UserFilter>,
  * }
- * @phpstan-type EmployeeDismissal array{
+ * @phpstan-type DismissalReason array{
  *     id: int,
  *     title: string,
  * }
  * @phpstan-type EmployeeMeta array{
- *     birth_place: string,
- *     marital_status: string,
+ *     birth_place: string|null,
+ *     marital_status: string|null,
  *     religion: string|null,
  *     blood_type: string|null,
  *     children: int|null,
@@ -1038,12 +1040,12 @@ namespace Clockster\Generated;
  *     url: string,
  *     contact_email: string|null,
  *     secret: string,
- *     events: list<string>,
- *     auth: WebhookEndpointAuth,
+ *     events: list<WebhooksEvent>,
+ *     auth: WebhookAuth,
  *     active: bool,
  *     health: WebhookHealth,
  * }
- * @phpstan-type WebhookEndpointAuth array{
+ * @phpstan-type WebhookAuth array{
  *     type: string,
  *     username: string|null,
  * }
@@ -1091,7 +1093,7 @@ namespace Clockster\Generated;
  * @phpstan-type WebhookDelivery array{
  *     id: int,
  *     webhook_id: int|null,
- *     event: string,
+ *     event: WebhooksEvent,
  *     state: string,
  *     attempts: int,
  *     response_status: int|null,
@@ -1099,10 +1101,7 @@ namespace Clockster\Generated;
  *     occurred_at: string,
  *     next_attempt_at: string|null,
  *     processed_at: string|null,
- *     payload?: WebhookDeliveryPayload,
- * }
- * @phpstan-type WebhookDeliveryPayload array{
- *     id: int,
+ *     payload?: array<string, mixed>,
  * }
  * @phpstan-type WebhooksDeliveriesListResponse array{
  *     data: list<WebhookDelivery>,
@@ -1113,8 +1112,53 @@ namespace Clockster\Generated;
  *     data: DeleteOutcome,
  * }
  * @phpstan-type WebhooksEventsListResponse array{
- *     data: list<string>,
+ *     data: list<WebhooksEvent>,
  * }
+ *
+ * Deprecated: use AttendanceRecord.
+ * @phpstan-type AttendanceListRow AttendanceRecord
+ * Deprecated: use AttendanceOutcome.
+ * @phpstan-type AttendanceRecordRow AttendanceOutcome
+ * Deprecated: use DismissalReason.
+ * @phpstan-type EmployeeDismissal DismissalReason
+ * Deprecated: use UploadedFile.
+ * @phpstan-type FilesUploadData UploadedFile
+ * Deprecated: use Company.
+ * @phpstan-type MeData Company
+ * Deprecated: use Payslip.
+ * @phpstan-type PayrollPayslipsListRow Payslip
+ * Deprecated: use PayslipPeriod.
+ * @phpstan-type PayrollPayslipsListRowPeriod PayslipPeriod
+ * Deprecated: use PayslipSalary.
+ * @phpstan-type PayrollPayslipsListRowSalary PayslipSalary
+ * Deprecated: use EmployeeRef.
+ * @phpstan-type PayrollPayslipsListRowUser EmployeeRef
+ * Deprecated: use EmployeeRef.
+ * @phpstan-type ScheduleUser EmployeeRef
+ * Deprecated: use EmployeeRef.
+ * @phpstan-type SingleAdjustmentUser EmployeeRef
+ * Deprecated: use TimesheetPageMeta.
+ * @phpstan-type TimesheetsListMeta TimesheetPageMeta
+ * Deprecated: use TimesheetDay.
+ * @phpstan-type TimesheetsListRow TimesheetDay
+ * Deprecated: use TimesheetActual.
+ * @phpstan-type TimesheetsListRowActual TimesheetActual
+ * Deprecated: use TimesheetActualShift.
+ * @phpstan-type TimesheetsListRowActualShift TimesheetActualShift
+ * Deprecated: use TimesheetPlan.
+ * @phpstan-type TimesheetsListRowPlanned TimesheetPlan
+ * Deprecated: use TimesheetPlanShift.
+ * @phpstan-type TimesheetsListRowPlannedShift TimesheetPlanShift
+ * Deprecated: use TimesheetVariance.
+ * @phpstan-type TimesheetsListRowVariance TimesheetVariance
+ * Deprecated: use array<string, mixed>.
+ * @phpstan-type UserRequestContent array<string, mixed>
+ * Deprecated: use array<string, mixed>.
+ * @phpstan-type UserRequestContentClockin array<string, mixed>
+ * Deprecated: use array<string, mixed>.
+ * @phpstan-type WebhookDeliveryPayload array<string, mixed>
+ * Deprecated: use WebhookAuth.
+ * @phpstan-type WebhookEndpointAuth WebhookAuth
  */
 final class Shapes
 {
