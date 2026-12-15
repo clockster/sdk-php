@@ -36,20 +36,30 @@ final class Files
      * `url` is signed and short-lived: read it, do not store it. Read the document again to
      * get a fresh one.
      *
+     * **Send an `Idempotency-Key`.** A retry after a timeout stores the file a second time
+     * unless the header marks it as the same attempt. A replay answers the first result as it
+     * was, so its `url` may have expired; the `id` stays valid.
+     *
      * @param string $file The bytes to store, as read from the file.
      * @param string $filename The name the bytes travel under.
+     * @param string|null $idempotencyKey A value of your own, so a retry of this write is answered with the first result rather than performed again.
      *
      * @return FilesUploadResponse
      *
      * @throws ApiException|TransportException
      */
-    public function upload(string $file, string $filename = 'upload', ?string $name = null): array
-    {
+    public function upload(
+        string $file,
+        string $filename = 'upload',
+        ?string $name = null,
+        ?string $idempotencyKey = null,
+    ): array {
         /** @var FilesUploadResponse $answer */
         $answer = $this->caller->call(
             'POST',
             '/company/v3/files',
             upload: new Upload($file, $filename, ['name' => $name]),
+            idempotencyKey: $idempotencyKey,
         );
 
         return $answer;

@@ -101,14 +101,29 @@ function writeShapes(Shapes $shapes): void
         ' * They are documentation and nothing else. What a method answers is a plain array, and a key',
         ' * the API adds tomorrow is in it whether or not this file knows the name.',
         ' *',
-        ' * The sets of values come first, written out. Every one of them is on something you send,',
-        ' * never in an answer, so writing a field as one closes nothing you read — and the constants',
-        ' * for each are a class of their own under Enum.',
+        ' * The sets of values come first, written out, and the constants for each are a class of',
+        ' * their own under Enum. A closed set is on something you send, never in an answer, so',
+        ' * writing a field as one closes nothing you read. A set ending in `|string` is open: the API',
+        ' * adds values to it in minor releases, so any string passes where one is sent, and answers',
+        ' * carry it too.',
+        ' *',
+        ' * Names an earlier release used come last, each an alias of the type that replaced it.',
+        ' * They are deprecated and go in 2.0.',
         ' *',
     ];
 
     foreach ($shapes->blocks() as $block) {
         $lines[] = ' * ' . $block;
+    }
+
+    if ($shapes->aliases() !== []) {
+        $lines[] = ' *';
+    }
+
+    // A @deprecated tag here would deprecate the class, and a type alias takes no tag of its own.
+    foreach ($shapes->aliases() as $old => $now) {
+        $lines[] = sprintf(' * Deprecated: use %s.', $now);
+        $lines[] = sprintf(' * @phpstan-type %s %s', $old, $now);
     }
 
     $lines[] = ' */';
@@ -216,7 +231,7 @@ function writeEnums(Enums $enums): void
  * it, where a bare one is read as the literal it holds — which is the whole point, since the field
  * it goes into is written as the set rather than as a string.
  *
- * @param array{word: string, values: list<string>, sites: list<string>} $set
+ * @param array{word: string, values: list<string>, sites: list<string>, open: bool} $set
  */
 function writeEnum(string $name, array $set): void
 {
@@ -234,19 +249,30 @@ function writeEnum(string $name, array $set): void
         $constants[] = $constant;
     }
 
+    $read = array_map(static fn (string $field): string => '`' . $field . '`', OPEN_SETS[$name] ?? []);
+
     $lines = ['/**'];
-    $lines = array_merge($lines, prose(sprintf('What `%s` is allowed to be.', $set['word']), ''));
+    $lines = array_merge($lines, prose(sprintf(
+        $set['open'] ? 'The values of `%s` this release knows.' : 'What `%s` is allowed to be.',
+        $set['word'],
+    ), ''));
     $lines[] = ' *';
-    $lines = array_merge($lines, prose('Sent in ' . implode(', ', $set['sites']) . '.', ''));
+    $lines = array_merge($lines, prose(
+        'Sent in ' . implode(', ', $set['sites']) . ($read === [] ? '' : '; read in ' . implode(', ', $read)) . '.',
+        '',
+    ));
     $lines[] = ' *';
     $lines = array_merge($lines, prose(sprintf(
         'Constants rather than the cases of an enum, so one goes wherever the string goes: '
-        . '`%s::%s` is `\'%s\'`, and a static analyser reads the two as one value. Closed on the '
-        . 'way in and only there — an answer naming something this class does not is still a '
-        . 'string, and still reaches you.',
+        . '`%s::%s` is `\'%s\'`, and a static analyser reads the two as one value. %s',
         $name,
         $constants[0],
         $set['values'][0],
+        $set['open']
+            ? 'Open: the API adds values in minor releases, so a string this class does not hold is '
+                . 'still sent and still reaches you. Switch on one with a default branch.'
+            : 'Closed on the way in and only there — an answer naming something this class does '
+                . 'not is still a string, and still reaches you.',
     ), ''));
     $lines[] = ' */';
     $lines[] = 'final class ' . $name;
@@ -453,8 +479,8 @@ function walk(Endpoint $endpoint): string
 
 /**
  * What a method takes: path parameters, then the body or the file, then the query, then the key
- * that makes a retry safe. PHP wants the ones without a default first, and named arguments mean
- * the order costs a caller nothing.
+ * that makes a retry safe, then what LATER lists for the operation. PHP wants the ones without a
+ * default first.
  *
  * @return list<array{name: string, type: string, default: string|null, doc: string, prose: string, wire?: string}>
  */
@@ -534,10 +560,30 @@ function arguments(Endpoint $endpoint): array
             'doc' => '',
             'prose' => 'A value of your own, so a retry of this write is answered with the first result '
                 . 'rather than performed again.',
+            'wire' => 'Idempotency-Key',
         ];
     }
 
-    return $arguments;
+    $later = LATER[$endpoint->id] ?? [];
+    $kept = array_values(array_filter(
+        $arguments,
+        static fn (array $argument): bool => !in_array($argument['wire'] ?? null, $later, true),
+    ));
+
+    foreach ($later as $wire) {
+        $found = array_values(array_filter(
+            $arguments,
+            static fn (array $argument): bool => ($argument['wire'] ?? null) === $wire,
+        ));
+
+        if ($found === [] || $found[0]['default'] === null) {
+            fail(sprintf('LATER lists %s on %s, which takes no such optional parameter.', $wire, $endpoint->id));
+        }
+
+        $kept[] = $found[0];
+    }
+
+    return $kept;
 }
 
 /**

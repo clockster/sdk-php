@@ -1,5 +1,99 @@
 # Changelog
 
+## 1.0.0
+
+The first stable release: from here this package follows semantic versioning, and code written
+against 0.10 still type-checks.
+
+### Changed in this package
+
+- 1.0.0 and the compatibility policy, under Compatibility in the README: within 1.x nothing you call
+  or name is removed and no type narrows, and a renamed type keeps its old name as a deprecated
+  alias until 2.0. A parameter a method gains goes after the ones it has, so calls passing
+  arguments by position keep working.
+- 19 new shapes in `Clockster\Generated\Shapes`: the 17 in the table below, which the document now
+  names where an unnamed shape stood, `UserRequestApprover` for `include=approvers`, and
+  `TasksDeleteResponse`.
+- Renamed shapes. Each old name stays importable from `Shapes` as an alias of the new one, marked
+  `Deprecated: use …` there, until 2.0. PHP has no deprecation tag for a type alias, so PHPStan and
+  Psalm do not flag the old names; this table is the list. `timesheets->listAll()` now yields
+  `TimesheetDay`, `attendance->listAll()` `AttendanceRecord` and `payroll->payslips->listAll()`
+  `Payslip`:
+
+| Now | Was |
+|---|---|
+| `AttendanceOutcome` | `AttendanceRecordRow` |
+| `AttendanceRecord` | `AttendanceListRow` |
+| `Company` | `MeData` |
+| `DismissalReason` | `EmployeeDismissal` |
+| `EmployeeRef` | `PayrollPayslipsListRowUser`, `ScheduleUser`, `SingleAdjustmentUser` |
+| `Payslip` | `PayrollPayslipsListRow` |
+| `PayslipPeriod` | `PayrollPayslipsListRowPeriod` |
+| `PayslipSalary` | `PayrollPayslipsListRowSalary` |
+| `TimesheetActual` | `TimesheetsListRowActual` |
+| `TimesheetActualShift` | `TimesheetsListRowActualShift` |
+| `TimesheetDay` | `TimesheetsListRow` |
+| `TimesheetPageMeta` | `TimesheetsListMeta` |
+| `TimesheetPlan` | `TimesheetsListRowPlanned` |
+| `TimesheetPlanShift` | `TimesheetsListRowPlannedShift` |
+| `TimesheetVariance` | `TimesheetsListRowVariance` |
+| `UploadedFile` | `FilesUploadData` |
+| `WebhookAuth` | `WebhookEndpointAuth` |
+| `array<string, mixed>` | `UserRequestContent`, `UserRequestContentClockin`, `WebhookDeliveryPayload` |
+
+- Some renamed shapes also changed, so the alias stands for the new type: `AttendanceRecord` has
+  `created_at` and a `user` that may be `null`; `Payslip`, `PayslipPeriod`, `TimesheetPlan`,
+  `TimesheetPlanShift` and `TimesheetActualShift` have the nullable fields below; and a request's
+  `content` and a delivery's `payload` are `array<string, mixed>`, so their keys read as `mixed`
+  where `UserRequestContent` named `type`, `clockins`, `amount` and `currency_id`.
+- Types only: PHPStan reads these as possibly `null`, so code using one without a check is reported
+  from level 8. An employee's `last_name`, `email`, `gender`, `national_id`, `employment`,
+  `timezone`, `date_birth` and `date_hire`, and their meta's `birth_place` and `marital_status`;
+  `last_name` wherever a person is named (`EmployeeShort`, `EmployeeIdentity`, `ChecklistManager`);
+  a document's `user_id`, `author_id`, `name` and `updated_at`, and its labour contract's
+  `established_post`; a task's `due_date`, `time_start`, `time_end` and `timezone`, and a step's
+  `order`; a payslip's `author_id`, `take_home`, `ctc`, `updated_at` and `period.month`; a schedule
+  shift's `start` and `end`; a timesheet plan's `timezone`, `start` and `end`, its shifts' `start`
+  and `end`, and an actual shift's `in` and `out`; `created_at` and `updated_at` on `Location`,
+  `Department` and `Position`; and an attendance row's `user`.
+- Types only: `UserRequest`'s `id` is `int`, where it was `string`. It gains an optional
+  `approvers`, a list of `UserRequestApprover`.
+- `tasks->delete(int $id)` deletes a task.
+- New optional parameters, each after the ones the method already took: `updatedSince` on
+  `attendance->list()` and `listAll()`, `include` on `userRequests->get()` (with the new
+  `UserRequestsInclude::APPROVERS`), and `idempotencyKey` on `checklists->create()` and
+  `files->upload()`.
+- Webhook event names are an open set. `WebhooksEvent` in `Shapes` takes any string beside the
+  events this release names, so a plain string passes where an event is sent, and an event the API
+  adds later is read, sent back and verified without an update. An endpoint's `events`, a
+  delivery's `event`, `webhooks->events->list()` and the `event` of `Webhooks::verify()` are typed
+  `WebhooksEvent`; the constants under `Clockster\Generated\Enum\WebhooksEvent` are unchanged. A
+  client built with `validate: true` no longer refuses an event name this release does not know;
+  the API answers 422 for one it does not know.
+- Nothing retries a call, as before: a retry is yours, in your code or in a `Transport` of your own.
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- `updated_since` keeps its offset on every listing: `2026-12-01T10:00:00+05:00` now matches from 05:00 UTC,
+  where the offset used to be dropped. Users, locations, departments, positions and user filters now include the
+  rows changed in the very second you send, as the other listings already did.
+- `GET /attendance` takes `updated_since` and answers each mark's `created_at`, which is null for marks made
+  before 13 December 2026. Polling does not see a deleted manual mark.
+- `DELETE /tasks/{id}` deletes a task and sends `task.deleted`. A task that a request or a checklist issue owns
+  answers 409 `task_flow_owned`. A key with `tasks:write` may delete tasks.
+- `POST /checklists` and `POST /files` take an `Idempotency-Key`. Sending the same key with other fields, or with
+  another file, answers 409 `idempotency_key_reused`, as on the other writes that take the header.
+- `GET /user-requests` and `GET /user-requests/{id}` take `include=approvers`: who decides on the request, in
+  order, with each decision's `status` and `decided_at`.
+- Fields the API can answer as null are typed as nullable: the optional fields of an employee and their meta, a
+  document's person, author and name, a task's dates and times, a payslip's totals, a timesheet's times, and the
+  timestamps of locations, departments and positions. `UserRequest.id` is an integer. `UserRequest.content` and
+  `WebhookDelivery.payload` are objects with any keys.
+- `Employee.location` is null, not an object of nulls, for someone with no location, and an attendance row's
+  `user` is null for a dismissed employee.
+
 ## 0.10.1
 
 No type or method changes: the documentation this package carries says what the API now does.

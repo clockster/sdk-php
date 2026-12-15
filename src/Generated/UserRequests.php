@@ -29,20 +29,25 @@ final class UserRequests
      * Read one request.
      *
      * Answers with `content`, unlike the listing: one row is one shape to make sense of, not a
-     * hundred.
+     * hundred. `include` takes the listing's values, and `content` adds nothing here.
      *
      * @param int $id The id of the row, as this API issued it.
+     * @param list<UserRequestsInclude> $include Relations to load, comma-separated. Anything not
+     * named is absent from the answer rather than null.
      *
      * @return UserRequestsGetResponse
      *
      * @throws ApiException|TransportException
      */
-    public function get(int $id): array
+    public function get(int $id, array $include = []): array
     {
         /** @var UserRequestsGetResponse $answer */
         $answer = $this->caller->call(
             'GET',
             sprintf('/company/v3/user-requests/%d', $id),
+            [
+                'include' => $include,
+            ],
         );
 
         return $answer;
@@ -58,9 +63,10 @@ final class UserRequests
      * clock-in correction: somebody forgot to punch, a manager approved the fix, and the
      * attendance for those days changed after the fact. Only 48 per cent of those are approved
      * within three days of the day they correct, and a third reach back more than a week — so
-     * a caller that pulled a timesheet last week cannot assume it still holds. Attendance
-     * carries no timestamps of its own, which makes this listing paged on `updated_since` the
-     * only signal that anything has moved.
+     * a caller that pulled a timesheet last week cannot assume it still holds. The marks an
+     * approved correction adds are answered by `GET /company/v3/attendance` with
+     * `updated_since`; a leave or a schedule change approved here adds none, so this listing
+     * paged on `updated_since` is the signal that those moved.
      *
      * `period` is the field that makes that usable: the span of days a request concerns,
      * wherever its kind happens to keep them. A clock-in correction keeps them inside the
@@ -82,6 +88,16 @@ final class UserRequests
      *
      * `content` is behind `include=content`: its shape depends on the kind, and one schema
      * describes one shape everywhere else on this surface.
+     *
+     * `include=approvers` adds who decides, in the order the request waits on them: each
+     * person with their `status` — `pending`, `accepted`, `rejected`, or `skipped` for one who
+     * could no longer decide — and `decided_at`, when the current decision was taken, null
+     * until there is one. Saving a request again starts the round over, every turn back to
+     * `pending`, or `skipped` for one who can no longer decide. A decision that does not
+     * settle the request leaves its `updated_at` where it was, so `updated_since` brings the
+     * approvers back once it is accepted or rejected, with every decision in place. A company
+     * that accepts requests automatically shows every approver accepted at the moment of
+     * filing, or of the signature its statement waited for.
      *
      * **Reading only.** Creating a request enters a workflow — approval routes resolve,
      * approvers are notified, tasks are spawned — and approving one is a person's decision that

@@ -13,8 +13,8 @@ use Generator;
  * The operations of `$clockster->payroll->payslips`.
  *
  * @phpstan-import-type PayrollPayslipsListResponse from Shapes
- * @phpstan-import-type PayrollPayslipsListRow from Shapes
  * @phpstan-import-type PayrollPayslipsStatus from Shapes
+ * @phpstan-import-type Payslip from Shapes
  */
 final class PayrollPayslips
 {
@@ -98,7 +98,7 @@ final class PayrollPayslips
      * @param list<string> $months Only these months, as YYYY-MM.
      * @param string|null $updatedSince Only rows changed at or after this instant (ISO 8601). The cheap way to sync: ask for what moved, not for everything.
      *
-     * @return \Generator<int, PayrollPayslipsListRow>
+     * @return \Generator<int, Payslip>
      *
      * @throws ApiException|TransportException
      */

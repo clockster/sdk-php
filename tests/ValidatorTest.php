@@ -217,12 +217,12 @@ final class ValidatorTest extends TestCase
     {
         $refused = $this->refusal('PUT', '/company/v3/webhooks/5', [
             'url' => 'https://example.test/hook',
-            'events' => ['user.exploded'],
-            'active' => true,
+            'events' => ['user.created'],
+            'active' => 'yes',
         ]);
 
         self::assertSame('PUT /company/v3/webhooks/{id}', $refused->route());
-        self::assertArrayHasKey('body.events.0', $refused->errors());
+        self::assertArrayHasKey('body.active', $refused->errors());
     }
 
     public function testAnOperationWithoutABodyIsNotDescribedAndNotRead(): void

@@ -57,6 +57,28 @@ const SCALARS = [
     'boolean' => 'bool',
 ];
 
+/**
+ * Sets the API grows in minor releases, so any string passes where one is sent, with the answer
+ * fields that carry one, as `Shape.field`.
+ */
+const OPEN_SETS = [
+    'WebhooksEvent' => ['WebhookDelivery.event', 'WebhookEndpoint.events', 'WebhooksEventsListResponse.data'],
+];
+
+const RENAMED = 'scripts/renamed.php';
+
+/**
+ * Parameters an operation gained after its method was released, by wire name, in the order they
+ * were added. They go after every other argument, so no published argument moves.
+ */
+const LATER = [
+    // 1.0.0
+    'company.v3.attendance.index' => ['updated_since'],
+    'company.v3.checklists.store' => ['Idempotency-Key'],
+    'company.v3.files.store' => ['Idempotency-Key'],
+    'company.v3.user-requests.show' => ['include'],
+];
+
 function fail(string $message): never
 {
     fwrite(STDERR, $message . PHP_EOL);
@@ -182,7 +204,7 @@ function prose(string $text, string $indent): array
  */
 final class Enums
 {
-    /** @var array<string, array{word: string, values: list<string>, sites: list<string>}> */
+    /** @var array<string, array{word: string, values: list<string>, sites: list<string>, open: bool}> */
     private array $classes = [];
 
     /**
@@ -206,7 +228,7 @@ final class Enums
     /**
      * The classes to write, by name.
      *
-     * @return array<string, array{word: string, values: list<string>, sites: list<string>}>
+     * @return array<string, array{word: string, values: list<string>, sites: list<string>, open: bool}>
      */
     public function classes(): array
     {
@@ -396,7 +418,12 @@ final class Enums
 
         /** @var list<string> $values */
         if (!isset($this->classes[$name])) {
-            $this->classes[$name] = ['word' => singularField($word), 'values' => $values, 'sites' => [$site]];
+            $this->classes[$name] = [
+                'word' => singularField($word),
+                'values' => $values,
+                'sites' => [$site],
+                'open' => isset(OPEN_SETS[$name]),
+            ];
 
             return;
         }
@@ -435,6 +462,12 @@ final class Shapes
     /** @var array<string, true> */
     private array $components = [];
 
+    /** @var array<string, true> the OPEN_SETS fields a shape has carried, as `Shape.field` */
+    private array $marked = [];
+
+    /** @var array<string, string> */
+    private array $aliases = [];
+
     /**
      * The sets are declared before anything else, so a shape can never take a name one of them
      * holds, and every file naming one imports it the way it imports a shape.
@@ -445,7 +478,12 @@ final class Shapes
     {
         foreach ($this->enums->classes() as $name => $set) {
             $this->taken[$name] = true;
-            $this->blocks[$name] = sprintf('@phpstan-type %s %s', $name, Enums::union($set['values']));
+            $this->blocks[$name] = sprintf(
+                '@phpstan-type %s %s%s',
+                $name,
+                Enums::union($set['values']),
+                $set['open'] ? '|string' : '',
+            );
         }
     }
 
@@ -460,6 +498,45 @@ final class Shapes
     public function blocks(): array
     {
         return $this->blocks;
+    }
+
+    /** @return array<string, string> old name => the type it stands for */
+    public function aliases(): array
+    {
+        return $this->aliases;
+    }
+
+    /**
+     * Keeps each renamed shape importable under its old name. Fails where the old name is declared
+     * again, or the new one is a name nothing declares.
+     *
+     * @param array<string, string> $renamed
+     */
+    public function deprecate(array $renamed): void
+    {
+        foreach ($renamed as $old => $now) {
+            if (isset($this->blocks[$old])) {
+                fail(sprintf('%s is a shape again: take it out of %s.', $old, RENAMED));
+            }
+
+            if (preg_match('/^\w+$/', $now) === 1 && !isset($this->blocks[$now])) {
+                fail(sprintf('%s is renamed to %s, which Shapes.php does not declare.', $old, $now));
+            }
+
+            $this->aliases[$old] = $now;
+        }
+    }
+
+    /** Fails on an OPEN_SETS field no shape carries, so a moved field is not left untyped. */
+    public function checkMarked(): void
+    {
+        foreach (OPEN_SETS as $fields) {
+            foreach ($fields as $field) {
+                if (!isset($this->marked[$field])) {
+                    fail(sprintf('No shape has %s, which OPEN_SETS names.', $field));
+                }
+            }
+        }
     }
 
     /**
@@ -647,7 +724,8 @@ final class Shapes
         $fields = [];
 
         foreach ($properties as $key => $property) {
-            $written = $this->type(is_array($property) ? $property : null, childHint($name, (string) $key));
+            $property = $this->carried($name, (string) $key, is_array($property) ? $property : null);
+            $written = $this->type($property, childHint($name, (string) $key));
             // An optional key is absent rather than null: an `include` relation is not there
             // unless it was asked for, and a field left out of a write keeps whatever is stored.
             $fields[] = sprintf(
@@ -659,6 +737,43 @@ final class Shapes
         }
 
         return sprintf("@phpstan-type %s array{\n *     %s,\n * }", $name, implode(",\n *     ", $fields));
+    }
+
+    /**
+     * An answer field OPEN_SETS names, given the set it carries: the document names a set only
+     * where it is sent.
+     *
+     * @param array<string, mixed>|null $property
+     *
+     * @return array<string, mixed>|null
+     */
+    private function carried(string $shape, string $key, ?array $property): ?array
+    {
+        $field = $shape . '.' . $key;
+
+        foreach (OPEN_SETS as $set => $fields) {
+            if ($property === null || !in_array($field, $fields, true)) {
+                continue;
+            }
+
+            $values = $this->enums->classes()[$set]['values'] ?? fail(sprintf('The document names no %s.', $set));
+            $named = ['enum' => $values, 'x-clockster-set' => $set];
+            $this->marked[$field] = true;
+
+            if (($property['type'] ?? null) === 'string') {
+                return $property + $named;
+            }
+
+            if (($property['type'] ?? null) === 'array' && ($property['items']['type'] ?? null) === 'string') {
+                $property['items'] += $named;
+
+                return $property;
+            }
+
+            fail(sprintf('%s is not a string or a list of strings, so it cannot carry %s.', $field, $set));
+        }
+
+        return $property;
     }
 }
 
@@ -744,7 +859,10 @@ final class Rules
             $node['null'] = true;
         }
 
-        if (isset($schema['enum']) && is_array($schema['enum']) && $schema['enum'] !== []) {
+        $open = isset(OPEN_SETS[$schema['x-clockster-set'] ?? '']);
+
+        // An open set is not checked here: the API may know a value this release does not.
+        if (!$open && isset($schema['enum']) && is_array($schema['enum']) && $schema['enum'] !== []) {
             $node['enum'] = array_values($schema['enum']);
         }
 
@@ -826,6 +944,8 @@ final class Rules
  */
 final class Endpoint
 {
+    public string $id;
+
     /** @var list<string> */
     public array $segments;
 
@@ -861,6 +981,7 @@ final class Endpoint
         public readonly array $spec,
     ) {
         $id = (string) $spec['operationId'];
+        $this->id = $id;
         $segments = OVERRIDES[$id] ?? null;
 
         if ($segments === null) {
@@ -1014,6 +1135,73 @@ final class Endpoint
     }
 }
 
+/**
+ * The arguments of every method the client in src/Generated publishes, by `Class::method`, read
+ * before it is rewritten.
+ *
+ * @return array<string, list<string>>
+ */
+function published(): array
+{
+    $found = [];
+
+    foreach (glob(OUT . '/*.php') ?: [] as $file) {
+        $source = (string) file_get_contents($file);
+        preg_match_all('/public function (\w+)\(([^)]*)\)/', $source, $methods, PREG_SET_ORDER);
+
+        foreach ($methods as [, $name, $arguments]) {
+            preg_match_all('/\$(\w+)/', $arguments, $names);
+            $found[basename($file, '.php') . '::' . $name] = $names[1];
+        }
+    }
+
+    return $found;
+}
+
+/**
+ * Fails where a LATER entry names no operation, or where a published argument would move: an
+ * argument the document adds before others is listed in LATER, so it goes after them instead.
+ *
+ * @param list<Endpoint>               $endpoints
+ * @param array<string, list<string>>  $published
+ */
+function checkPositions(array $endpoints, array $published): void
+{
+    $ids = array_map(static fn (Endpoint $endpoint): string => $endpoint->id, $endpoints);
+
+    foreach (array_keys(LATER) as $id) {
+        if (!in_array($id, $ids, true)) {
+            fail(sprintf('LATER lists %s, which the document has no operation for.', $id));
+        }
+    }
+
+    foreach ($endpoints as $endpoint) {
+        $class = $endpoint->namespace === '' ? 'Api' : $endpoint->namespace;
+        $names = array_column(arguments($endpoint), 'name');
+        $walked = array_values(array_diff($names, ['cursor']));
+
+        foreach ([$endpoint->name => $names, $endpoint->name . 'All' => $walked] as $method => $now) {
+            $before = $published[$class . '::' . $method] ?? [];
+
+            if ($before === [] || ($method !== $endpoint->name && $endpoint->rowType === null)) {
+                continue;
+            }
+
+            if (array_slice($now, 0, count($before)) !== $before) {
+                fail(sprintf(
+                    '%s::%s() would take (%s) where it took (%s). Keep that order: list what %s '
+                        . 'gained in LATER.',
+                    $class,
+                    $method,
+                    implode(', ', $now),
+                    implode(', ', $before),
+                    $endpoint->id,
+                ));
+            }
+        }
+    }
+}
+
 require __DIR__ . '/emit.php';
 
 $raw = file_get_contents(SPEC);
@@ -1048,12 +1236,20 @@ foreach ($endpoints as $endpoint) {
     $endpoint->types($shapes);
 }
 
+$shapes->checkMarked();
+checkPositions($endpoints, published());
+
+/** @var array<string, string> $renamed */
+$renamed = require RENAMED;
+$shapes->deprecate($renamed);
+
 emit($endpoints, $shapes, $enums, $rules);
 
 printf(
-    "%d operations, %d shapes, %d sets, %d bodies with rules.\n",
+    "%d operations, %d shapes, %d sets, %d bodies with rules, %d deprecated names.\n",
     count($endpoints),
     count($shapes->blocks()) - count($enums->classes()),
     count($enums->classes()),
     count($rules->bodies()),
+    count($shapes->aliases()),
 );
