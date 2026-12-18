@@ -253,13 +253,85 @@ function changes(string $kind, array $before, array $after, bool $interface): ar
     return $changes;
 }
 
-/** @return list<string> */
+/**
+ * Each shape's type, by its name, on one line.
+ *
+ * @return array<string, string>
+ */
 function shapes(string $root): array
 {
     $path = $root . '/' . SHAPES;
-    preg_match_all('/@phpstan-type (\w+)/', is_file($path) ? (string) file_get_contents($path) : '', $names);
+    $found = [];
+    $name = null;
 
-    return $names[1];
+    foreach (explode("\n", is_file($path) ? (string) file_get_contents($path) : '') as $line) {
+        $line = preg_replace('/^\s*\*\s?/', '', $line);
+
+        if (preg_match('/^@phpstan-type (\w+) (.*)$/', $line, $match)) {
+            [, $name, $found[$match[1]]] = $match;
+        } elseif ($name !== null && substr_count($found[$name], '{') > substr_count($found[$name], '}')) {
+            $found[$name] .= ' ' . trim($line);
+        } else {
+            $name = null;
+        }
+    }
+
+    return $found;
+}
+
+/**
+ * The keys of every `array{}` in a type, as paths under the prefix.
+ *
+ * @return list<string>
+ */
+function keys(string $type, string $prefix): array
+{
+    $found = [];
+    $offset = 0;
+
+    while (($open = strpos($type, 'array{', $offset)) !== false) {
+        $depth = 0;
+        $entry = '';
+        $entries = [];
+
+        for ($at = $open + strlen('array'); $at < strlen($type); $at++) {
+            $char = $type[$at];
+            $depth += match ($char) {
+                '{', '<', '(' => 1,
+                '}', '>', ')' => -1,
+                default => 0,
+            };
+
+            if ($depth === 0 || ($depth === 1 && $char === ',')) {
+                $entries[] = $entry;
+                $entry = '';
+            } elseif ($depth > 1 || $char !== '{') {
+                $entry .= $char;
+            }
+
+            if ($depth === 0) {
+                break;
+            }
+        }
+
+        foreach (array_filter(array_map('trim', $entries)) as $pair) {
+            [$key, $value] = explode(':', $pair, 2) + [1 => ''];
+            $path = $prefix . '.' . rtrim(trim($key, " '\""), '?');
+            $found = [...$found, $path, ...keys($value, $path)];
+        }
+
+        $offset = $at + 1;
+    }
+
+    return $found;
+}
+
+/** @return list<string> */
+function literals(string $type): array
+{
+    preg_match_all("/'[^']*'/", $type, $found);
+
+    return $found[0];
 }
 
 /** @return array<string, array<string, mixed>> */
@@ -288,6 +360,7 @@ $was = dumped($scratch . '/src');
 $now = dumped(getcwd() . '/src');
 $breaks = [];
 $added = [];
+$changed = [];
 
 foreach ($was as $class => $old) {
     $new = $now[$class] ?? null;
@@ -324,8 +397,21 @@ foreach ($was as $class => $old) {
                 continue;
             }
 
-            foreach (changes($kind, $before, $new[$kind][$name], $new['kind'] === 'interface') as $change) {
+            $after = $new[$kind][$name];
+            $broken = changes($kind, $before, $after, $new['kind'] === 'interface');
+
+            foreach ($broken as $change) {
                 $breaks[] = $label . ' ' . $change;
+            }
+
+            $gained = array_diff(array_column($after['parameters'] ?? [], 'name'), array_column($before['parameters'] ?? [], 'name'));
+
+            foreach ($gained as $parameter) {
+                $added[] = sprintf('`%s::%s($%s)`', $class, $name, $parameter);
+            }
+
+            if ($broken === [] && $gained === [] && $after !== $before) {
+                $changed[] = $label;
             }
         }
 
@@ -348,16 +434,36 @@ foreach (array_keys(array_diff_key($now, $was)) as $class) {
 $before = shapes($scratch . '/src');
 $after = shapes(getcwd() . '/src');
 
-foreach (array_diff($before, $after) as $shape) {
+foreach (array_keys(array_diff_key($before, $after)) as $shape) {
     $breaks[] = sprintf('shape `%s` was removed', $shape);
 }
 
-foreach (array_diff($after, $before) as $shape) {
+foreach (array_keys(array_diff_key($after, $before)) as $shape) {
     $added[] = sprintf('shape `%s`', $shape);
+}
+
+// Shapes are read by a static analyser alone, so what they gain or lose is listed, not judged.
+foreach (array_intersect_key($after, $before) as $shape => $type) {
+    $had = keys($before[$shape], $shape);
+    $has = keys($type, $shape);
+    $values = str_contains($type, 'array{') ? [] : array_diff(literals($type), literals($before[$shape]));
+
+    foreach ([...array_diff($has, $had), ...$values] as $item) {
+        $added[] = str_contains($item, "'") ? sprintf('shape `%s` value %s', $shape, $item) : sprintf('shape `%s`', $item);
+    }
+
+    foreach (array_diff($had, $has) as $key) {
+        $changed[] = sprintf('shape `%s` was removed', $key);
+    }
+
+    if (array_diff($has, $had) === [] && array_diff($had, $has) === [] && $values === [] && $type !== $before[$shape]) {
+        $changed[] = sprintf('shape `%s`', $shape);
+    }
 }
 
 echo "### API against {$tag}\n\n";
 echo $breaks === [] ? "No breaking change.\n" : '- ' . implode("\n- ", $breaks) . "\n";
 echo $added === [] ? '' : "\nAdded:\n\n- " . implode("\n- ", $added) . "\n";
+echo $changed === [] ? '' : "\nChanged:\n\n- " . implode("\n- ", $changed) . "\n";
 
 exit($breaks === [] ? 0 : 1);
