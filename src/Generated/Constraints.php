@@ -246,6 +246,7 @@ final class Constraints
                                     'goods_release_note',
                                     'reconciliation_act',
                                     'return_to_supplier',
+                                    'asset_transfer_act',
                                     'driver_license',
                                     'birth_certificate',
                                     'marriage_certificate',

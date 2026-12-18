@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0
+
+### Changed in this package
+
+- New: `Clockster\Generated\Enum\DocumentsType::ASSET_TRANSFER_ACT`
+- New: shape `DocumentsType` value 'asset_transfer_act'
+
+### Changed in the API
+
+Reaches you whether or not you update this package.
+
+- Documents take a new type, `asset_transfer_act`: `POST /documents/upsert` accepts it in `documents[].type`, and `GET /documents` filters by it in `types`, which now takes up to 50 values.
+
 ## 1.0.0
 
 The first stable release: from here this package follows semantic versioning, and code written

@@ -43,6 +43,7 @@ final class DocumentsType
     public const GOODS_RELEASE_NOTE = 'goods_release_note';
     public const RECONCILIATION_ACT = 'reconciliation_act';
     public const RETURN_TO_SUPPLIER = 'return_to_supplier';
+    public const ASSET_TRANSFER_ACT = 'asset_transfer_act';
     public const DRIVER_LICENSE = 'driver_license';
     public const BIRTH_CERTIFICATE = 'birth_certificate';
     public const MARRIAGE_CERTIFICATE = 'marriage_certificate';
@@ -66,7 +67,7 @@ final class DocumentsType
     public const ORALMAN = 'oralman';
     public const ATTORNEY = 'attorney';
 
-    /** @return list<'passport'|'cv'|'diploma'|'medical'|'photo'|'other'|'medical_book'|'employment_agreement'|'termination_of_employment_agreement'|'equipment_agreement'|'application'|'order'|'supplementary_agreement'|'job_description'|'nda'|'non_compete_agreement'|'data_processing_agreement'|'act_of_service_acceptance'|'health_and_safety_briefing'|'shift_schedule'|'letter'|'vacation_schedule'|'contract'|'agreement'|'goods_release_note'|'reconciliation_act'|'return_to_supplier'|'driver_license'|'birth_certificate'|'marriage_certificate'|'divorce_certificate'|'change_fio_certificate'|'srts'|'vaccination'|'social_id'|'disability_certificate'|'large_family_certificate'|'asp_certificate'|'tech_passport'|'pension'|'rk_passport'|'student_card'|'vnzh'|'pcr_certificate'|'lbg_card'|'insurance_policy'|'hunter'|'oralman'|'attorney'> */
+    /** @return list<'passport'|'cv'|'diploma'|'medical'|'photo'|'other'|'medical_book'|'employment_agreement'|'termination_of_employment_agreement'|'equipment_agreement'|'application'|'order'|'supplementary_agreement'|'job_description'|'nda'|'non_compete_agreement'|'data_processing_agreement'|'act_of_service_acceptance'|'health_and_safety_briefing'|'shift_schedule'|'letter'|'vacation_schedule'|'contract'|'agreement'|'goods_release_note'|'reconciliation_act'|'return_to_supplier'|'asset_transfer_act'|'driver_license'|'birth_certificate'|'marriage_certificate'|'divorce_certificate'|'change_fio_certificate'|'srts'|'vaccination'|'social_id'|'disability_certificate'|'large_family_certificate'|'asp_certificate'|'tech_passport'|'pension'|'rk_passport'|'student_card'|'vnzh'|'pcr_certificate'|'lbg_card'|'insurance_policy'|'hunter'|'oralman'|'attorney'> */
     public static function values(): array
     {
         return [
@@ -97,6 +98,7 @@ final class DocumentsType
             self::GOODS_RELEASE_NOTE,
             self::RECONCILIATION_ACT,
             self::RETURN_TO_SUPPLIER,
+            self::ASSET_TRANSFER_ACT,
             self::DRIVER_LICENSE,
             self::BIRTH_CERTIFICATE,
             self::MARRIAGE_CERTIFICATE,
