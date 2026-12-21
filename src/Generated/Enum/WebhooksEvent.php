@@ -49,8 +49,12 @@ final class WebhooksEvent
     public const DOCUMENT_ANNULLED = 'document.annulled';
     public const PAYSLIP_APPROVED = 'payslip.approved';
     public const PAYSLIP_DELETED = 'payslip.deleted';
+    public const USER_REQUEST_CREATED = 'user_request.created';
+    public const USER_REQUEST_APPROVED = 'user_request.approved';
+    public const USER_REQUEST_REJECTED = 'user_request.rejected';
+    public const USER_REQUEST_CANCELLED = 'user_request.cancelled';
 
-    /** @return list<'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'> */
+    /** @return list<'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'|'user_request.created'|'user_request.approved'|'user_request.rejected'|'user_request.cancelled'> */
     public static function values(): array
     {
         return [
@@ -85,6 +89,10 @@ final class WebhooksEvent
             self::DOCUMENT_ANNULLED,
             self::PAYSLIP_APPROVED,
             self::PAYSLIP_DELETED,
+            self::USER_REQUEST_CREATED,
+            self::USER_REQUEST_APPROVED,
+            self::USER_REQUEST_REJECTED,
+            self::USER_REQUEST_CANCELLED,
         ];
     }
 }
