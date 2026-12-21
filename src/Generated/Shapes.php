@@ -48,6 +48,7 @@ namespace Clockster\Generated;
  * @phpstan-type TimesheetsInclude 'actual'|'variance'|'user'|'location'|'department'|'position'
  * @phpstan-type UserFiltersInclude 'managers'
  * @phpstan-type UserRequestsInclude 'content'|'user'|'author'|'approvers'
+ * @phpstan-type UserRequestsLeaveType 'annual'|'unpaid'|'sick'|'unpaid_sick'|'maternity'|'paternity'|'special'|'partial_day'|'day_off'|'compensatory'|'personal'|'emergency'
  * @phpstan-type UserRequestsStatus 'pending'|'accepted'|'rejected'|'cancelled'|'approval'|'execution'|'signing'
  * @phpstan-type UserRequestsType 'leave'|'work'|'general'|'finance'
  * @phpstan-type UsersEmployment 'full_time'|'part_time'|'irregular_hours'|'contract_1'|'contract_2'|'apprenticeship'|'traineeship'|'piece_rate'|'probation'|'outstaffing'
@@ -57,7 +58,7 @@ namespace Clockster\Generated;
  * @phpstan-type UsersRole 'admin'|'employee'
  * @phpstan-type UsersStatus 'active'|'dismissed'|'all'
  * @phpstan-type WebhooksDeliveriesInclude 'payload'
- * @phpstan-type WebhooksEvent 'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'|string
+ * @phpstan-type WebhooksEvent 'user.created'|'user.updated'|'user.deleted'|'user.restored'|'user.purged'|'location.created'|'location.updated'|'location.deleted'|'department.created'|'department.updated'|'department.deleted'|'position.created'|'position.updated'|'position.deleted'|'task.created'|'task.completed'|'task.approved'|'task.rejected'|'task.reopened'|'task.deleted'|'checklist.created'|'checklist.completed'|'checklist.approved'|'checklist.rejected'|'checklist.deleted'|'document.signed'|'document.rejected'|'document.revoked'|'document.annulled'|'payslip.approved'|'payslip.deleted'|'user_request.created'|'user_request.approved'|'user_request.rejected'|'user_request.cancelled'|string
  * @phpstan-type MeResponse array{
  *     data: Company,
  * }
@@ -844,7 +845,11 @@ namespace Clockster\Generated;
  * @phpstan-type UserFiltersUpsertResponse array{
  *     data: list<UpsertOutcome>,
  * }
- * @phpstan-type UserRequestsGetResponse array{
+ * @phpstan-type UserRequestsApproveBody array{
+ *     approver_id: int,
+ *     comment?: string|null,
+ * }
+ * @phpstan-type UserRequestsApproveResponse array{
  *     data: UserRequest,
  * }
  * @phpstan-type UserRequest array{
@@ -852,6 +857,7 @@ namespace Clockster\Generated;
  *     type: string,
  *     subtype: string|null,
  *     status: string,
+ *     awaiting_signature: bool,
  *     user_id: int|null,
  *     author_id: int|null,
  *     period: UserRequestPeriod,
@@ -879,10 +885,41 @@ namespace Clockster\Generated;
  *     status: string,
  *     decided_at: string|null,
  * }
+ * @phpstan-type UserRequestsCancelBody array{
+ *     comment?: string|null,
+ * }
+ * @phpstan-type UserRequestsCancelResponse array{
+ *     data: UserRequest,
+ * }
+ * @phpstan-type LeaveRequestInput array{
+ *     type: UserRequestsType,
+ *     user_id: int,
+ *     comment?: string|null,
+ *     approver_ids?: list<int>|null,
+ *     file_ids?: list<int>|null,
+ *     leave_type: UserRequestsLeaveType,
+ *     dates: list<string>,
+ *     start?: string|null,
+ *     end?: string|null,
+ *     timezone?: string|null,
+ * }
+ * @phpstan-type UserRequestsCreateResponse array{
+ *     data: UserRequest,
+ * }
+ * @phpstan-type UserRequestsGetResponse array{
+ *     data: UserRequest,
+ * }
  * @phpstan-type UserRequestsListResponse array{
  *     data: list<UserRequest>,
  *     links: PageLinks,
  *     meta: PageMeta,
+ * }
+ * @phpstan-type UserRequestsRejectBody array{
+ *     approver_id: int,
+ *     comment?: string|null,
+ * }
+ * @phpstan-type UserRequestsRejectResponse array{
+ *     data: UserRequest,
  * }
  * @phpstan-type UsersDismissBody array{
  *     users: list<UsersDismissUser>,

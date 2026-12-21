@@ -627,6 +627,85 @@ final class Constraints
                 ],
             ],
         ],
+        'POST /company/v3/user-requests' => [
+            'oneOf' => [
+                'leave' => [
+                    'type' => 'object',
+                    'required' => ['type', 'user_id', 'leave_type', 'dates'],
+                    'properties' => [
+                        'type' => ['type' => 'string', 'enum' => ['leave', 'work', 'general', 'finance']],
+                        'user_id' => ['type' => 'integer'],
+                        'comment' => ['type' => 'string', 'null' => true, 'maxLength' => 500],
+                        'approver_ids' => [
+                            'type' => 'array',
+                            'null' => true,
+                            'minItems' => 1,
+                            'maxItems' => 10,
+                            'items' => ['type' => 'integer'],
+                        ],
+                        'file_ids' => [
+                            'type' => 'array',
+                            'null' => true,
+                            'minItems' => 1,
+                            'maxItems' => 10,
+                            'items' => ['type' => 'integer'],
+                        ],
+                        'leave_type' => [
+                            'type' => 'string',
+                            'enum' => [
+                                'annual',
+                                'unpaid',
+                                'sick',
+                                'unpaid_sick',
+                                'maternity',
+                                'paternity',
+                                'special',
+                                'partial_day',
+                                'day_off',
+                                'compensatory',
+                                'personal',
+                                'emergency',
+                            ],
+                        ],
+                        'dates' => [
+                            'type' => 'array',
+                            'minItems' => 1,
+                            'maxItems' => 731,
+                            'items' => ['type' => 'string', 'format' => 'date'],
+                        ],
+                        'start' => ['type' => 'string', 'null' => true, 'format' => 'date-time'],
+                        'end' => ['type' => 'string', 'null' => true, 'format' => 'date-time'],
+                        'timezone' => [
+                            'type' => 'string',
+                            'null' => true,
+                            'pattern' => '^[+-](?:2[0-3]|[01][0-9]):[0-5][0-9]$',
+                        ],
+                    ],
+                ],
+            ],
+            'on' => 'type',
+        ],
+        'POST /company/v3/user-requests/{id}/approve' => [
+            'type' => 'object',
+            'required' => ['approver_id'],
+            'properties' => [
+                'approver_id' => ['type' => 'integer'],
+                'comment' => ['type' => 'string', 'null' => true, 'maxLength' => 500],
+            ],
+        ],
+        'POST /company/v3/user-requests/{id}/cancel' => [
+            'type' => 'object',
+            'required' => [],
+            'properties' => ['comment' => ['type' => 'string', 'null' => true, 'maxLength' => 500]],
+        ],
+        'POST /company/v3/user-requests/{id}/reject' => [
+            'type' => 'object',
+            'required' => ['approver_id'],
+            'properties' => [
+                'approver_id' => ['type' => 'integer'],
+                'comment' => ['type' => 'string', 'null' => true, 'maxLength' => 500],
+            ],
+        ],
         'POST /company/v3/users/dismiss' => [
             'type' => 'object',
             'required' => ['users'],

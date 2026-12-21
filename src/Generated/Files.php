@@ -27,7 +27,9 @@ final class Files
      * is not JSON.
      *
      * It answers an `id`. That id is what `POST /company/v3/documents/upsert` takes as
-     * `file_id`; until a document claims it the file belongs to nothing.
+     * `file_id` and `POST /company/v3/user-requests` takes in `file_ids`; until one of them
+     * claims it the file belongs to nothing. A key may upload under `documents:write` or under
+     * `user-requests:write`.
      *
      * Up to 10 MB. `pdf`, `doc`, `docx`, `xls`, `xlsx`, `jpg`, `jpeg`, `png` — the content is
      * checked, not just the extension. `name` is optional and defaults to the uploaded
