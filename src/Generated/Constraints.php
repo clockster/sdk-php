@@ -454,6 +454,18 @@ final class Constraints
                                         'minimum' => 0,
                                         'maximum' => 3600,
                                     ],
+                                    'boundary_start' => [
+                                        'type' => 'integer',
+                                        'null' => true,
+                                        'minimum' => 0,
+                                        'maximum' => 28800,
+                                    ],
+                                    'boundary_end' => [
+                                        'type' => 'integer',
+                                        'null' => true,
+                                        'minimum' => 0,
+                                        'maximum' => 46800,
+                                    ],
                                     'shifts' => [
                                         'type' => 'array',
                                         'null' => true,
@@ -504,6 +516,12 @@ final class Constraints
                                         'null' => true,
                                         'minimum' => 0,
                                         'maximum' => 86400,
+                                    ],
+                                    'boundary_end' => [
+                                        'type' => 'integer',
+                                        'null' => true,
+                                        'minimum' => 0,
+                                        'maximum' => 46800,
                                     ],
                                 ],
                             ],
