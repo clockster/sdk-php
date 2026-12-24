@@ -589,6 +589,8 @@ namespace Clockster\Generated;
  *     break_time?: int|null,
  *     grace_start?: int|null,
  *     grace_end?: int|null,
+ *     boundary_start?: int|null,
+ *     boundary_end?: int|null,
  *     shifts?: list<WorkScheduleShift>|null,
  * }
  * @phpstan-type WorkScheduleShift array{
@@ -609,6 +611,7 @@ namespace Clockster\Generated;
  *     start: string,
  *     end: string,
  *     time_planned?: int|null,
+ *     boundary_end?: int|null,
  * }
  * @phpstan-type LeaveSchedule array{
  *     type: SchedulesType,
@@ -635,6 +638,8 @@ namespace Clockster\Generated;
  *     break_time: int,
  *     grace_start: int,
  *     grace_end: int,
+ *     boundary_start: int,
+ *     boundary_end: int,
  *     location_id: int|null,
  *     department_id: int|null,
  *     position_id: int|null,
